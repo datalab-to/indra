@@ -24,6 +24,7 @@ Repository = "https://github.com/datalab-to/indra"
 Models = "https://huggingface.co/datalab-to/indra-ocr"
 Changelog = "https://github.com/datalab-to/indra/blob/main/CHANGELOG.md"
 Issues = "https://github.com/datalab-to/indra/issues"
+Community = "https://www.datalab.to/community?utm_source=pypi-indra-ocr&utm_medium=project-urls"
 
 [project.optional-dependencies]
 tesseract = ["pytesseract"]
