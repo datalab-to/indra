@@ -132,3 +132,12 @@ Models v3 (Hugging Face `datalab-to/indra-ocr`, tag `v3`; `v3.1` adds the math m
   O(n^3) (a 1,984-line page: 53 s -> 0.45 s).
 - **Bounded memory:** ONNX Runtime's CPU arena is off (it grew without bound
   on changing batch shapes; a 40-page large scan: 4.9 GB -> 1.4 GB).
+
+## 0.2.0
+
+Models v2. Blocks and table heads from average-linkage
+clustering.
+
+## 0.1.0
+
+First package: ONNX pipeline, PDF text-layer mode, CLI, viewer.
