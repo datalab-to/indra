@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0
+## 1.2.0 - 2026-11-24
 
 - Math recognition is now on by default. Use `--no-math` or `load(math=False)` for the previous opt-out behavior.
 - New math reader, inline formula spans in non-Latin text, and learned read/accept gates. Surrounding prose keeps the text reader's characters and accents.
@@ -18,13 +18,13 @@
 - Full OmniParseBench (omni-parse-bench 1.7.0, the benchmark's own harness and scorer): 78.9 with math enabled, 71.6 with math disabled (1.1.2: 71.4). All 2,937 pages and 16,288 tests are included.
 - The handwriting language model (`lm.npz`) is rebuilt. Handwriting scores change by less than 0.01 (on a 0 to 1 scale).
 
-## 1.1.2
+## 1.1.2 - 2026-10-20
 
 Same models (Hugging Face tag `v1.1.0`).
 
 - **PDFs with legacy-font text layers.** Many Hindi PDFs use legacy fonts (Kruti Dev, DevLys), whose text layer stores Latin codes in place of Devanagari, so Indra read them as Latin garbage. Before trusting a text layer, Indra now checks the script of a few of its lines against the line images; when the layer is Latin while the page shows another script, OCR reads the page. On such Hindi pages, word accuracy goes from 0.01-0.20 to 0.85-0.89. The same check covers other legacy fonts, such as Bijoy for Bangla. It adds about 5 ms per text-layer page.
 
-## 1.1.1
+## 1.1.1 - 2026-10-19
 
 Same models (Hugging Face tag `v1.1.0`).
 
@@ -32,7 +32,7 @@ Same models (Hugging Face tag `v1.1.0`).
 - A right-to-left page is no longer mistaken for vertical writing.
 - `examples/quickstart.ipynb` downloads two sample pages (`examples/samples/`) when you have no `scan.png` or `equations.png`, so it runs as is (also in Colab).
 
-## 1.1.0
+## 1.1.0 - 2026-10-19
 
 Models from Hugging Face tag `v1.1.0`. On OmniParseBench (the benchmark's own harness), the headline goes from 62.3 to 66.7, and from 67.0 to 71.4 with `--math`. Handwriting tests 8.3% -> 25.2%, rotated pages 25.3% -> 50.3%, tables 56.3 -> 61.1.
 
@@ -46,7 +46,7 @@ Models from Hugging Face tag `v1.1.0`. On OmniParseBench (the benchmark's own ha
 - The default model download is about 76 MB (was 18 MB): 30 MB of networks and 46 MB of language models.
 - Speed: about 44 pages per second on 32 x86 cores, and about 16% more time per page than 0.3.2, for the extra work on each OCR page.
 
-## 0.3.2
+## 0.3.2 - 2026-10-15
 
 - Models from Hugging Face tag `v3.1.1`: the same models as `v3.1`, plus
   `config.json` (the file the Hub counts downloads by) and `model.safetensors`
@@ -55,7 +55,7 @@ Models from Hugging Face tag `v1.1.0`. On OmniParseBench (the benchmark's own ha
   (`CHECK_EVERY_S`); the other runs use the cache with no network, and a
   failed check (offline) keeps the cached models.
 
-## 0.3.1
+## 0.3.1 - 2026-10-13
 
 - A model download that fails (no network, no access) or a model folder with
   missing files raises `indra_ocr.ModelError` with one clear message; the CLI
@@ -67,7 +67,7 @@ Models from Hugging Face tag `v1.1.0`. On OmniParseBench (the benchmark's own ha
 - README: install from PyPI (`pip install indra-ocr`); a Limitations section
   that leads with complex tables, handwriting and scripts outside the OCR list.
 
-## 0.3.0
+## 0.3.0 - 2026-10-13
 
 Models v3 (Hugging Face `datalab-to/indra-ocr`, tag `v3`; `v3.1` adds the math models).
 
@@ -132,12 +132,3 @@ Models v3 (Hugging Face `datalab-to/indra-ocr`, tag `v3`; `v3.1` adds the math m
   O(n^3) (a 1,984-line page: 53 s -> 0.45 s).
 - **Bounded memory:** ONNX Runtime's CPU arena is off (it grew without bound
   on changing batch shapes; a 40-page large scan: 4.9 GB -> 1.4 GB).
-
-## 0.2.0
-
-Models v2. Blocks and table heads from average-linkage
-clustering.
-
-## 0.1.0
-
-First package: ONNX pipeline, PDF text-layer mode, CLI, viewer.
