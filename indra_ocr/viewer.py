@@ -624,7 +624,12 @@ def _main():
         "--tesseract", action="store_true", help="allow comparing with Tesseract"
     )
     ap.add_argument("--tesseract-lang", default="eng")
-    ap.add_argument("--math", action="store_true", help="initially write math as LaTeX")
+    ap.add_argument(
+        "--math",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="initially write math as LaTeX (on by default)",
+    )
     a = ap.parse_args()
     src = source_options(a)
     defaults = {
