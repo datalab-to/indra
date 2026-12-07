@@ -1,45 +1,63 @@
-# Publish to PyPI when a version tag (v0.3.0, ...) is pushed. The tag must match the version in
-# pyproject.toml; the job stops if they differ, because a published version can't be replaced.
+# Merging a version bump to main is the release. When the version has no tag:
+#   1. plan: CHANGELOG.md must have a section for it (its notes become the GitHub release notes);
+#   2. build: test, then build the package once and keep the files as an artifact;
+#   3. publish: uploads with PyPI trusted publishing, which names this file (publish.yml) and the pypi
+#      environment; keep both (files already on PyPI are skipped);
+#   4. finish: create the v<version> tag at this commit and the GitHub release.
+# Any other push is a no-op, and manual runs work only on main.
 #
-# No API token: PyPI trusts this repository and this workflow file (Trusted Publishing), and the
-# `id-token` permission below is how the job proves it. A manual run (workflow_dispatch) is a dry
-# run: it builds, tests and checks the artifacts, and does not publish.
-name: publish
+# If an upload fails partway, use "Re-run failed jobs" on the same run: it uploads the files
+# that were already built. A new run rebuilds them, and a rebuilt file can differ from the one
+# already on PyPI, which then rejects it.
+#
+# From datalab-to/.github's workflow-templates/release.yml; the plan and finish steps are shared.
+# The version comes from pyproject.toml.
+name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [pyproject.toml, CHANGELOG.md]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
+
+# Queue every release; by default a newer pending run would cancel an older one.
+concurrency:
+  group: release
+  cancel-in-progress: false
+  queue: max
 
 jobs:
+  plan:
+    uses: datalab-to/.github/.github/workflows/release-plan.yml@0aea7c999c1ec0db47ca3cb1091df2cc4b58f628
+    permissions:
+      contents: read
+
   build:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - name: Check the tag against the declared version
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          declared=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
-          tag=${GITHUB_REF_NAME#v}
-          echo "tag=$tag declared=$declared"
-          if [ "$declared" != "$tag" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match version $declared in pyproject.toml" >&2
-            exit 1
-          fi
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
 
-      # The tests need no models and no network.
       - name: Install and test
         run: |
           uv venv --python 3.12
           uv pip install -e ".[test]"
           uv run --no-sync pytest -q
 
-      - run: uv build
+      - name: Build
+        run: |
+          uv python install 3.12
+          uv build
 
       - name: Check the artifacts
         run: |
@@ -50,37 +68,51 @@ jobs:
             exit 1
           fi
 
+      # PyPI indexes the files by the version in their names, so it must be the one being released.
       - name: Check the built version
-        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
-          tag=${GITHUB_REF_NAME#v}
           ls -l dist
           for f in dist/*; do
             case "$(basename "$f")" in
-              *-"$tag"-*.whl|*-"$tag".tar.gz) ;;
-              *) echo "::error::$(basename "$f") is not version $tag" >&2; exit 1 ;;
+              *-"$VERSION"-*.whl|*-"$VERSION".tar.gz) ;;
+              *) echo "::error::$(basename "$f") is not version $VERSION" >&2; exit 1 ;;
             esac
           done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
           path: |
             dist/*.whl
             dist/*.tar.gz
+          if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [plan, build]
     runs-on: ubuntu-latest
-    # Only a tag publishes; a manual run stops after build.
-    if: startsWith(github.ref, 'refs/tags/')
-    # Must match the environment named in PyPI's trusted-publisher entry.
+    timeout-minutes: 10
+    # The environment PyPI's trusted publisher names.
     environment: pypi
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          skip-existing: true
+
+  finish:
+    needs: [plan, publish]
+    uses: datalab-to/.github/.github/workflows/release-finish.yml@0aea7c999c1ec0db47ca3cb1091df2cc4b58f628
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+      notes: ${{ needs.plan.outputs.notes }}
+    permissions:
+      contents: write
