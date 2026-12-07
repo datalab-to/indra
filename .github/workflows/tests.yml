@@ -1,10 +1,13 @@
 # The Python test suite on every pull request. native.yml runs only when a PR touches
 # the C++ kernels (path filter), and publish.yml runs only on a tag or a manual run, so
 # a PR that changes only Python code had no check. The tests need no models and no network.
+# Pushes to main run them too, so main's own status shows whether it passes after a merge.
 name: tests
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
