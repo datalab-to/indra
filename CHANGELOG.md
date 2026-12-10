@@ -6,8 +6,6 @@
 - `tiny` downloads the `tiny-v1` tag of `datalab-to/indra-ocr` and needs `onnxruntime` 1.19 or later (three of its models use opset-21 INT4 weights); an older version raises a clear error.
 - The default variant is unchanged: same code path and the same `v1.2.0` models.
 - `load(math=...)` now defaults to `None`, meaning on for the default variant and off for `tiny`.
-- The release checks that every Hugging Face tag the package pins exists and holds its files, before uploading to PyPI.
-- The README follows the layout of the other Datalab model repos, with tested versions and troubleshooting; the benchmark history moved to `docs/benchmarks.md`. `MODEL_CARD.md` is now the source of the Hugging Face model card.
 
 ## 1.2.0 - 2026-11-24
 
