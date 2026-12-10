@@ -1,6 +1,7 @@
 # Merging a version bump to main is the release. When the version has no tag:
 #   1. plan: CHANGELOG.md must have a section for it (its notes become the GitHub release notes);
-#   2. build: test, then build the package once and keep the files as an artifact;
+#   2. build: test, check that the pinned Hugging Face model tags exist (tools/check_hf_models.py),
+#      then build the package once and keep the files as an artifact;
 #   3. publish: uploads with PyPI trusted publishing, which names this file (publish.yml) and the pypi
 #      environment; keep both (files already on PyPI are skipped);
 #   4. finish: create the v<version> tag at this commit and the GitHub release, with the
@@ -54,6 +55,11 @@ jobs:
           uv venv --python 3.12
           uv pip install -e ".[test]"
           uv run --no-sync pytest -q
+
+      # Every Hugging Face tag the code pins (models.VARIANTS) must exist and hold its files,
+      # or the release would install for everyone and then fail to download its models.
+      - name: Check the pinned model tags
+        run: uv run --no-sync python tools/check_hf_models.py
 
       - name: Build
         run: |

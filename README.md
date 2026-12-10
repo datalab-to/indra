@@ -60,7 +60,7 @@ indra-ocr-viewer                       # local web viewer on http://localhost:87
 
 The first run downloads the models (about 114 MB with math enabled) from [Hugging Face](https://huggingface.co/datalab-to/indra-ocr).
 
-## Examples
+### Examples
 
 Real Indra OCR outputs on OmniParseBench pages. Colored boxes are layout blocks with their label, faint blue boxes are lines, drawn from the JSON output with no edits.
 
@@ -73,23 +73,20 @@ Real Indra OCR outputs on OmniParseBench pages. Colored boxes are layout blocks 
 
 **[See more examples, with the markdown output for each →](https://github.com/datalab-to/indra/blob/main/EXAMPLES.md)**
 
+## Tested versions
 
-# License
+| | Tested |
+|---|---|
+| Python | 3.10 to 3.13 |
+| Platforms | Linux (x86_64 and aarch64), macOS (Apple silicon) |
+| ONNX Runtime | the latest release (1.32 as of 1.2.1); the `tiny` variant needs 1.19 or later |
+| Models | Hugging Face tags `v1.2.0` (default) and `tiny-v1` (`--variant tiny`), pinned by this version |
 
-Indra OCR has two parts with two licenses:
+`pip install indra-ocr` installs ONNX Runtime, OpenCV and pypdfium2, and no PyTorch.
 
-| Part | Where it comes from | License |
-|---|---|---|
-| Code (this repository, the `indra-ocr` package) | GitHub, PyPI | [Apache 2.0](LICENSE) |
-| Model weights (the `.onnx`, `.npz` and `.json` model files) | [Hugging Face](https://huggingface.co/datalab-to/indra-ocr), downloaded on the first run | Modified OpenRAIL-M: [MODEL_LICENSE](MODEL_LICENSE), the same text as the [Hugging Face license](https://huggingface.co/datalab-to/indra-ocr/blob/main/LICENSE) |
+## Usage
 
-GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0 license does not cover the model weights. To use Indra OCR, you need both: the code under Apache 2.0, and the weights under the model license. See [Commercial usage](#commercial-usage) for what the model license allows.
-
-# Commercial usage
-
-This code is Apache 2.0, and our model weights use a modified OpenRAIL-M license (free for research, personal use, and startups under $5M funding/revenue, cannot be used competitively with our API). To remove the OpenRAIL license requirements, or for broader commercial licensing, visit our pricing page [here](https://www.datalab.to/pricing?utm_source=gh-indra).
-
-# Installation
+### Installation
 
 ```shell
 pip install indra-ocr
@@ -101,9 +98,7 @@ For the latest code from GitHub instead: `pip install git+https://github.com/dat
 
 Python 3.10 or newer, tested on Linux (x86_64 and aarch64, Python 3.10 to 3.13) and macOS (Apple silicon). It installs ONNX Runtime, OpenCV and pypdfium2, and no PyTorch. The models download from Hugging Face on the first run and are cached. To use a local copy, set `INDRA_OCR_MODEL_DIR` or pass `--model-dir`.
 
-# Usage
-
-## CLI
+### CLI
 
 ```shell
 indra-ocr paper.pdf                       # markdown to stdout
@@ -135,7 +130,7 @@ indra-ocr paper.pdf --variant tiny        # <1 MB Latin-only printed OCR + layou
 
 The CLI continues past files it cannot read, and exits with 1 if any failed.
 
-## From python
+### From python
 
 ```python
 import indra_ocr
@@ -182,7 +177,7 @@ Without the `if __name__ == "__main__":` guard (needed on macOS and Windows), `c
 
 `indra_ocr.load` takes `path` (model folder), `variant` (`"default"` or `"tiny"`), `threads`, `dpi`, `mode`, `image_ocr`, `furniture` and `math`. `conv.convert` takes `max_pages` and `password`.
 
-## Tiny variant (`< 1 MB`)
+### Tiny variant (`< 1 MB`)
 
 ```shell
 indra-ocr paper.pdf --variant tiny
@@ -201,9 +196,9 @@ Scope and requirements:
 - **No math, handwriting, or non-Latin OCR**: `math` defaults to `False`. Digital PDF text layers still work in any script. Use the default variant for these.
 - **Requires `onnxruntime >= 1.19`**: `orient.onnx`, `tsr_split.onnx`, and `tsr_rel.onnx` use opset-21 INT4 weights.
 
-On a held-out OmniParseBench split (omni-parse-bench 1.0.0rc1, 2,937 pages, math off), `tiny` scores 66.91 overall (66.22 English, 0.7161 tables, 0.8931 layout). That run used an older scorer than the [1.2.0 results](#indra-ocr-120) below, so the two sets of numbers aren't comparable.
+On a held-out OmniParseBench split (omni-parse-bench 1.0.0rc1, 2,937 pages, math off), `tiny` scores 66.91 overall (66.22 English, 0.7161 tables, 0.8931 layout). That run used an older scorer than the [1.2.0 results](#benchmarks), so the two sets of numbers aren't comparable.
 
-## Viewer
+### Viewer
 
 ```shell
 indra-ocr-viewer --port 8765              # open http://localhost:8765
@@ -211,7 +206,7 @@ indra-ocr-viewer --port 8765              # open http://localhost:8765
 
 A local web viewer: drop in a PDF or an image, and each page shows its lines, layout blocks and reading order over the page, with the rendered markdown, the markdown source, the lines with their confidences, the JSON output and the time of each stage. The pipeline options (text layer or OCR, math, headers and footers, reading order, OCR of text inside images, dpi, page limit) are set in the page, and lines, blocks, block labels and reading order can each be shown or hidden. Files stay on your machine. `--tesseract` lets the page compare with Tesseract (needs `pytesseract` and a Tesseract install). Over SSH, forward the port: `ssh -N -L 8765:localhost:8765 host`.
 
-## Output
+### Output
 
 Every page is a `Page` with:
 
@@ -227,7 +222,7 @@ Every page is a `Page` with:
 
 Block labels: `Text`, `Section-Header`, `Page-Header`, `Page-Footer`, `List-Group`, `Table`, `Caption`, `Footnote`, `Table-Of-Contents`, `Form`. `--format json` writes one JSON object per page with all of these fields.
 
-# Languages
+## Languages
 
 **OCR (scans and images):** we measured 95 languages on held-out printed pages: 83 read at character F1 0.90 or higher, and 67 at 0.95 or higher. Four recognizers, and a line classifier that sends each line to one of them:
 
@@ -259,7 +254,15 @@ Most scripts have few tests, so one test moves a score by 2 to 8 points. On [Omn
 
 **Text layer (digital PDFs): any script.** We checked text mode on 1,125 pages from 75 language families. On pages whose layer passes the checks, Indra OCR keeps at least 98% of the layer's characters in every family, including Arabic, Hebrew, Persian, Urdu, Thai, Khmer, Lao, Myanmar, Georgian, Armenian, Ethiopic, the Indic scripts, Chinese, Japanese and Korean. Right-to-left lines keep their right-to-left order.
 
-# Limitations
+## Math
+
+Math recognition is on by default in 1.2.0. A small classifier identifies candidate lines; a math reader writes formulas as inline LaTeX while keeping surrounding prose from the text reader. A read gate and an accept model reduce unnecessary reads and false formulas. An image span tagger handles inline formulas in non-Latin text.
+
+Use `indra-ocr paper.pdf --no-math` or `indra_ocr.load(math=False)` to disable math recognition and skip its model downloads. `--math-spans` also reads inline math inside native PDF text-layer lines, and `--math-rescore` enables a slower beam-search fallback; both remain off by default.
+
+Math can increase conversion time: see [Throughput, 1.2.0 against 1.1.2](docs/benchmarks.md#throughput-120-against-112).
+
+## Limitations
 
 Indra OCR is built for speed on clean print. It is not the right tool for:
 
@@ -279,17 +282,7 @@ Also:
 
 For these documents, [Chandra on Datalab](https://www.datalab.to/?utm_source=gh-indra) is the accurate option.
 
-# Math
-
-Math recognition is on by default in 1.2.0. A small classifier identifies candidate lines; a math reader writes formulas as inline LaTeX while keeping surrounding prose from the text reader. A read gate and an accept model reduce unnecessary reads and false formulas. An image span tagger handles inline formulas in non-Latin text.
-
-Use `indra-ocr paper.pdf --no-math` or `indra_ocr.load(math=False)` to disable math recognition and skip its model downloads. `--math-spans` also reads inline math inside native PDF text-layer lines, and `--math-rescore` enables a slower beam-search fallback; both remain off by default.
-
-Math can increase conversion time: see [Throughput, 1.2.0 against 1.1.2](#throughput-120-against-112).
-
-# Benchmarks
-
-## Indra OCR 1.2.0
+## Benchmarks
 
 Full OmniParseBench (2,937 pages, 16,288 tests), run with the benchmark's own harness, Indra OCR adapter and scorer (omni-parse-bench 1.7.0, dataset commit `d70182b9`), default settings: auto mode, 200 dpi, page headers and footers kept. The headline is the mean of the text, tables and layout families.
 
@@ -301,93 +294,38 @@ Full OmniParseBench (2,937 pages, 16,288 tests), run with the benchmark's own ha
 
 Both 1.2.0 rows include the full test suite: disabling the math reader does not remove math-labelled tests. Against 1.1.2, most of the gain is in tables (+16.3) and text (+5.4). The OmniParseBench leaderboard lists an earlier Indra OCR run at 69.5; neither 0.3.2 nor 1.1.2 reproduces it with the current harness.
 
-### Throughput, 1.2.0 against 1.1.2
+Throughput, the historical comparisons with other engines (OmniParseBench, olmOCR-bench, pages per second) and how to reproduce them: [docs/benchmarks.md](docs/benchmarks.md).
 
-Pages per second with the published method (one single-threaded worker per core, one page per task, OCR mode, the same 300 OmniParseBench pages), mean of 3 interleaved runs. Both versions ran in one container (34 CPUs, AMD EPYC family 25 model 1), not on the Genoa machine type of the historical table below, so compare the rows with each other only.
+## Troubleshooting
 
-| version and settings | 4 cores | 8 cores | 16 cores | 32 cores |
-|---|---:|---:|---:|---:|
-| 1.1.2, default | 4.82 | 9.15 | 17.27 | 30.14 |
-| 1.2.0, math enabled (default) | 3.77 | 7.21 | 13.15 | 20.82 |
-| 1.2.0, `--no-math` | 4.43 | 8.31 | 15.88 | 25.79 |
+- **No network, or a firewall blocks Hugging Face.** The models download on the first run and are cached by `huggingface_hub`. Copy the model folder to the machine and pass `--model-dir` (or set `INDRA_OCR_MODEL_DIR`), or set `HF_HUB_OFFLINE=1` to use the cache only.
+- **`the model folder ... lacks ...`.** A local model folder is missing files. Math needs the math models; pass `--no-math` to run without them.
+- **`variant='tiny' ... requires onnxruntime >= 1.19`.** Upgrade it: `pip install -U onnxruntime`.
+- **`convert_many` warns and uses one process.** On macOS and Windows, call it under `if __name__ == "__main__":` (see [From python](#from-python)).
+- **The CLI exits with 1.** At least one input failed; the others were still converted. Encrypted PDFs need `--password`.
 
-Most of the extra time is the math reader, which reads the lines it flags as math; this page sample has many math-heavy pages. With `--no-math`, 1.2.0 has 8-14% lower throughput than 1.1.2, mainly from the new table structure model.
+Something else? Ask in the [Slack community](https://www.datalab.to/community?utm_source=gh-indra&utm_medium=readme) or open a [GitHub issue](https://github.com/datalab-to/indra/issues).
 
-## Historical comparisons (Indra OCR 1.1.0)
+## License
 
-The tables, charts and timing measurements below use 1.1.0 and its model set, with an earlier benchmark version (omni-parse-bench 1.0.0rc1, dataset revision `961c0f89`). They are kept because the other engines' runs saved only their per-test results and cannot be re-scored with the current version. Compare engines within one table, not across tables.
+Indra OCR has two parts with two licenses:
 
-
-## OmniParseBench
-
-[OmniParseBench](https://github.com/datalab-to/omni_parse_bench) has 16,288 pass/fail tests on 2,937 pages. The headline is the mean of the text, tables and layout families. All runs: x86, 4 vCPUs per engine, one page at a time, every engine on the same pages with the same scorer and its default settings.
-
-<img src="assets/benchmarks/speed_score.png" width="700px"/>
-
-| engine | headline | text | tables | layout | median ms / page |
-|---|---|---|---|---|---|
-| Indra OCR (auto: text layer + OCR) | 66.7 | 46.7 | **61.1** | **92.2** | **212** |
-| Indra OCR (OCR only)‡ | 61.2 | 40.7 | 52.7 | 90.3 | 344 |
-| Indra OCR `--math` (auto) | **71.4** | **62.7** | 59.6 | 92.0 | 357 |
-| PaddleOCR PP-OCRv6 small, text models only (RapidOCR) | – | 35.8 | 0.0 | – | 2,685 |
-| PaddleOCR PP-StructureV3 (2,918 pages\*) | 58.4 | 55.6 | 47.8 | 71.7 | 40,958 |
-| Tesseract 5 (our run, Latin model) | – | 19.3 | 0.0 | – | 5,496 |
-
-- Indra OCR's accuracy comes from the benchmark's own Indra OCR adapter and scorer (omni-parse-bench 1.0.0rc1, dataset revision 961c0f89), as on the OmniParseBench leaderboard. ‡The OCR-only row and the other engines come from our runs of the same pages and scorer. The median ms column comes from the x86 run below.
-- The PP-OCR text models and Tesseract output lines, not tables or layout blocks, so their table scores are 0 and their layout family is not scored.
-- PP-StructureV3 is PaddleOCR's full document pipeline (layout, tables, formulas). Without `--math`, it reads text better than Indra OCR (55.6 vs 46.7). With `--math`, Indra OCR is ahead on text too (62.7). It takes about 190 times as long per page as Indra OCR's default mode. \*One of its 150 shards stalled for 6 hours on its first page, so its row leaves out 19 pages.
-- Faster settings exist, but we did not score their accuracy. Tesseract with the `eng` model and 1 thread takes 3.4 s a page (6.1 s as run). PP-StructureV3 without formula, seal and chart recognition, unwarping and orientation, and with its mobile OCR models, takes 10.5 s a page. Indra OCR is still 16-50x faster per page.
-- The OmniParseBench leaderboard's own Tesseract run scores 17.6 on text.
-- Median latency varies by about 15% between runs of the same code, so compare engines within one run. The Indra OCR rows come from one run. The other engines ran earlier, on the same container type and pages.
-
-**Chinese** (136 OmniParseBench Chinese tests): Indra OCR 64.0, PaddleOCR PP-OCRv5 mobile Chinese text models 65.4, PP-StructureV3 68.4.
-
-## olmOCR-bench
-
-Born-digital splits and old scans, our harness, 200 dpi:
-
-| split | Indra OCR | Tesseract 4 |
+| Part | Where it comes from | License |
 |---|---|---|
-| headers_footers | 91.2 | 35.5 |
-| multi_column | 70.0 | 70.4 |
-| long_tiny_text | 67.9 | 64.0 |
-| table_tests | 60.5 | 1.0 |
-| old_scans | 20.0 | 18.4 |
+| Code (this repository, the `indra-ocr` package) | GitHub, PyPI | [Apache 2.0](LICENSE) |
+| Model weights (the `.onnx`, `.npz` and `.json` model files) | [Hugging Face](https://huggingface.co/datalab-to/indra-ocr), downloaded on the first run | Modified OpenRAIL-M: [MODEL_LICENSE](MODEL_LICENSE), the same text as the [Hugging Face license](https://huggingface.co/datalab-to/indra-ocr/blob/main/LICENSE) |
 
-## Throughput
+GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0 license does not cover the model weights. To use Indra OCR, you need both: the code under Apache 2.0, and the weights under the model license. See [Commercial usage](#commercial-usage) for what the model license allows.
 
-The CLI and `convert_many` run one single-threaded worker process per usable core, one page per task, so a single long PDF also uses every core. `--cores` limits it.
+## Commercial usage
 
-Pages per second on x86 (AMD EPYC 9004 Genoa, 34 cores, no GPU), on the same 300 OmniParseBench pages, with one single-threaded worker per core, OCR mode and default settings. The other engines ran once on the same machine type and pages.
+This code is Apache 2.0, and our model weights use a modified OpenRAIL-M license (free for research, personal use, and startups under $5M funding/revenue, cannot be used competitively with our API). To remove the OpenRAIL license requirements, or for broader commercial licensing, visit our pricing page [here](https://www.datalab.to/pricing?utm_source=gh-indra).
 
-| engine | 4 cores | 8 cores | 16 cores | 32 cores |
-|---|---|---|---|---|
-| Indra OCR | **6.2** | **11.9** | **23.7** | **43.9** |
-| PaddleOCR PP-OCRv6 small, text models only (RapidOCR) | 0.65 | 1.24 | 2.42 | 4.28 |
-| Tesseract 5 | 0.78 | 1.37 | 2.27 | 2.92 |
-| PaddleOCR PP-StructureV3\* | ≤ 0.022 | ≤ 0.044 | ≤ 0.089 | ≤ 0.18 |
-
-At 32 cores, Indra OCR is 10x PaddleOCR's PP-OCR text models and 15x Tesseract. \*PP-StructureV3 ran a time-capped subset of other OmniParseBench pages in an earlier run, so its numbers are upper bounds.
-
-Throughput depends on the CPU: on other x86 container types we measured 25 to 51 pages per second at 32 cores.
-
-Model loading and one warm-up page per worker are not timed.
-
-## Reproducing
-
-```shell
-git clone https://github.com/datalab-to/indra.git && cd indra
-pip install indra-ocr 'omni-parse-bench[benchmark]'
-python bench/opb_indra.py --out runs/opb_auto --mode auto --procs 8
-```
-
-Each page runs in a single-threaded worker process, page headers and footers kept. `--mode ocr` gives the OCR-only row, `--math` the `--math` row, `--suites` scores only the listed suites, `--limit N` scores the first N pages, and `--models` points at a local model folder. The run writes `summary.json` (the benchmark's own summary, plus median and p90 ms per page) and `pages.jsonl` (per page: time, source, tests passed). The tables above come from our x86 harness, which gives each page 4 threads. This script gives each page one thread, so its times differ, and its scores can differ by a few tenths of a point.
-
-# Community
+## Community
 
 Join the [Datalab Slack community](https://www.datalab.to/community?utm_source=gh-indra&utm_medium=readme) to ask questions, share what you're building and hear about new releases. Report bugs and request features in [GitHub issues](https://github.com/datalab-to/indra/issues).
 
-# Credits
+## Credits
 
 Thank you to the following open source projects:
 
