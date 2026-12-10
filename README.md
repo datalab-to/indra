@@ -114,6 +114,7 @@ indra-ocr paper.pdf --mode ocr --timings  # ignore the text layer, OCR every pag
 indra-ocr paper.pdf --keep-furniture      # keep page headers and footers in the markdown
 indra-ocr *.pdf --out results/ --cores 8  # limit the cores (default: all usable cores)
 indra-ocr paper.pdf --no-math             # skip math recognition and its models
+indra-ocr paper.pdf --variant tiny        # <1 MB Latin-only printed OCR + layout + tables (no math)
 ```
 
 **CLI Options:**
@@ -126,7 +127,8 @@ indra-ocr paper.pdf --no-math             # skip math recognition and its models
 - `--max-pages N`: read at most N pages per file
 - `--password`: password for encrypted PDFs
 - `--keep-furniture`: keep page headers and footers in the markdown
-- `--math` / `--no-math`: write math as LaTeX (`$...$`); on by default, see [Math](#math)
+- `--math` / `--no-math`: write math as LaTeX (`$...$`); on by default for `default`, off for `--variant tiny`, see [Math](#math)
+- `--variant [default|tiny]`: model set to download from Hugging Face (`default` ~114 MB multilingual + handwriting + math; `tiny` <1 MB Latin-only printed OCR + layout + tables, requires `onnxruntime >= 1.19`)
 - `--words`: include word text and boxes in JSON output
 - `--timings`: print per-page source and time to stderr
 - `--model-dir`: folder with the models (default: download)
@@ -178,7 +180,28 @@ if __name__ == "__main__":                # worker processes re-import this file
 
 Without the `if __name__ == "__main__":` guard (needed on macOS and Windows), `convert_many` warns and reads everything in one process.
 
-`indra_ocr.load` takes `path` (model folder), `threads`, `dpi`, `mode`, `image_ocr`, `furniture` and `math`. `conv.convert` takes `max_pages` and `password`.
+`indra_ocr.load` takes `path` (model folder), `variant` (`"default"` or `"tiny"`), `threads`, `dpi`, `mode`, `image_ocr`, `furniture` and `math`. `conv.convert` takes `max_pages` and `password`.
+
+## Tiny variant (`< 1 MB`)
+
+```shell
+indra-ocr paper.pdf --variant tiny
+```
+
+```python
+import indra_ocr
+
+conv = indra_ocr.load(variant="tiny", threads=4)
+```
+
+The `tiny` variant downloads the `tiny-v1` tag of the same Hugging Face repository. Its model weights, 6 ONNX models (`det`, `rec`, `order`, `orient`, `tsr_rel`, `tsr_split`), total 975 KB (838 KB gzipped with `meta.json` and `table_verify.json`).
+
+Scope and requirements:
+- **Printed Latin-script OCR, page orientation and skew, layout, reading order, and tables** (HTML with `rowspan` and `colspan`).
+- **No math, handwriting, or non-Latin OCR**: `math` defaults to `False`. Digital PDF text layers still work in any script. Use the default variant for these.
+- **Requires `onnxruntime >= 1.19`**: `orient.onnx`, `tsr_split.onnx`, and `tsr_rel.onnx` use opset-21 INT4 weights.
+
+On a held-out OmniParseBench split (omni-parse-bench 1.0.0rc1, 2,937 pages, math off), `tiny` scores 66.91 overall (66.22 English, 0.7161 tables, 0.8931 layout). That run used an older scorer than the [1.2.0 results](#indra-ocr-120) below, so the two sets of numbers aren't comparable.
 
 ## Viewer
 

@@ -1,0 +1,188 @@
+"""Tests for the <1 MB Latin-only ``variant="tiny"`` model set selection."""
+
+from __future__ import annotations
+
+import types
+
+import pytest
+
+import indra_ocr
+from indra_ocr import cli, models, parallel
+
+
+def _make_core_dir(path):
+    path.mkdir(parents=True, exist_ok=True)
+    for f in models.FILES:
+        (path / f).write_text("")
+    return path
+
+
+def test_variants_use_separate_tag_in_same_repo():
+    assert set(models.VARIANTS) == {"default", "tiny"}
+    assert models.VARIANTS["default"] == models.HF_REVISION
+    assert models.VARIANTS["tiny"] == models.HF_TINY_REVISION
+    assert models.HF_TINY_REVISION != models.HF_REVISION
+
+
+def test_resolve_variant_defaults_and_errors():
+    assert models.resolve_variant("default", math=None) == ("default", True)
+    assert models.resolve_variant("default", math=False) == ("default", False)
+    assert models.resolve_variant("tiny", math=None) == ("tiny", False)
+    assert models.resolve_variant("tiny", math=False) == ("tiny", False)
+
+    with pytest.raises(ValueError, match="unknown model variant"):
+        models.resolve_variant("huge")
+
+    with pytest.raises(models.ModelError, match="math"):
+        models.resolve_variant("tiny", math=True)
+
+
+def test_model_dir_downloads_tiny_tag_from_same_repo(tmp_path, monkeypatch):
+    monkeypatch.delenv("INDRA_OCR_MODEL_DIR", raising=False)
+    tiny_dir = _make_core_dir(tmp_path / "tiny")
+    calls = []
+
+    def fake_snapshot_download(repo_id, **kwargs):
+        calls.append((repo_id, kwargs))
+        return str(tiny_dir)
+
+    monkeypatch.setitem(
+        __import__("sys").modules,
+        "huggingface_hub",
+        types.SimpleNamespace(snapshot_download=fake_snapshot_download),
+    )
+
+    got = models.model_dir(variant="tiny")
+    assert got == tiny_dir
+    assert len(calls) == 1
+    repo_id, kw = calls[0]
+    assert repo_id == models.HF_REPO
+    assert kw["revision"] == models.HF_TINY_REVISION
+    assert kw["local_files_only"] is True
+    for mf in models.MATH_FILES:
+        assert mf in kw["ignore_patterns"]
+
+
+def test_model_dir_explicit_revision_overrides_variant(tmp_path, monkeypatch):
+    monkeypatch.delenv("INDRA_OCR_MODEL_DIR", raising=False)
+    tiny_dir = _make_core_dir(tmp_path / "custom")
+    calls = []
+
+    def fake_snapshot_download(repo_id, **kwargs):
+        calls.append((repo_id, kwargs))
+        return str(tiny_dir)
+
+    monkeypatch.setitem(
+        __import__("sys").modules,
+        "huggingface_hub",
+        types.SimpleNamespace(snapshot_download=fake_snapshot_download),
+    )
+
+    got = models.model_dir(variant="tiny", revision="tiny-custom")
+    assert got == tiny_dir
+    assert calls[0][1]["revision"] == "tiny-custom"
+
+
+def test_model_dir_tiny_downloads_public_tag(tmp_path, monkeypatch):
+    monkeypatch.delenv("INDRA_OCR_MODEL_DIR", raising=False)
+    tiny_dir = _make_core_dir(tmp_path / "pub_tiny")
+    calls = []
+
+    def fake_snapshot_download(repo_id, **kwargs):
+        calls.append((repo_id, kwargs))
+        return str(tiny_dir)
+
+    monkeypatch.setitem(
+        __import__("sys").modules,
+        "huggingface_hub",
+        types.SimpleNamespace(snapshot_download=fake_snapshot_download),
+    )
+
+    got = models.model_dir(variant="tiny")
+    assert got == tiny_dir
+    assert calls[0][0] == "datalab-to/indra-ocr"
+    assert calls[0][1]["revision"] == "tiny-v1"
+
+
+def test_model_dir_tiny_rejects_old_onnxruntime(tmp_path, monkeypatch):
+    tiny_dir = _make_core_dir(tmp_path / "tiny")
+    monkeypatch.setitem(
+        __import__("sys").modules,
+        "onnxruntime",
+        types.SimpleNamespace(__version__="1.18.1"),
+    )
+    with pytest.raises(models.ModelError, match="onnxruntime >= 1.19"):
+        models.model_dir(tiny_dir, variant="tiny")
+
+    # Default variant does not enforce the opset-21 INT4 version check.
+    assert models.model_dir(tiny_dir, variant="default") == tiny_dir
+
+
+def test_load_tiny_defaults_math_false(tmp_path, monkeypatch):
+    tiny_dir = _make_core_dir(tmp_path / "tiny")
+    seen = {}
+
+    def fake_model_dir(path=None, revision=None, math=False, variant="default"):
+        seen["model_dir"] = (path, math, variant)
+        return tiny_dir
+
+    def fake_ort_ocr(folder, **kwargs):
+        seen["ort_ocr"] = (folder, kwargs)
+        return object()
+
+    monkeypatch.setattr(indra_ocr, "model_dir", fake_model_dir)
+    monkeypatch.setattr(indra_ocr, "OrtOCR", fake_ort_ocr)
+
+    conv = indra_ocr.load(path=tiny_dir, variant="tiny")
+    assert isinstance(conv, indra_ocr.Converter)
+    assert seen["model_dir"] == (tiny_dir, False, "tiny")
+    assert seen["ort_ocr"][1]["math"] is False
+
+    # Default variant keeps math=True by default.
+    indra_ocr.load(path=tiny_dir)
+    assert seen["model_dir"] == (tiny_dir, True, "default")
+    assert seen["ort_ocr"][1]["math"] is True
+
+
+def test_convert_many_resolves_tiny_before_workers(tmp_path, monkeypatch):
+    tiny_dir = _make_core_dir(tmp_path / "tiny")
+    seen = {}
+
+    def fake_model_dir(path=None, revision=None, math=False, variant="default"):
+        seen["model_dir"] = (path, math, variant)
+        return tiny_dir
+
+    def fake_serial(paths, plan, max_pages, password, threads, load_kwargs):
+        seen["serial"] = dict(load_kwargs)
+        return iter(())
+
+    monkeypatch.setattr(models, "model_dir", fake_model_dir)
+    monkeypatch.setattr(parallel, "_serial", fake_serial)
+
+    list(parallel.convert_many([], path=tiny_dir, variant="tiny"))
+    assert seen["model_dir"] == (tiny_dir, False, "tiny")
+    assert seen["serial"]["variant"] == "tiny"
+    assert seen["serial"]["math"] is False
+
+
+def test_cli_variant_tiny_flags(tmp_path, monkeypatch, capsys):
+    img = tmp_path / "dummy.png"
+    img.write_bytes(b"")
+    seen = {}
+
+    def fake_convert_many(paths, **kwargs):
+        seen.update(kwargs)
+        return iter(())
+
+    monkeypatch.setattr(cli, "convert_many", fake_convert_many)
+
+    rc = cli.main([str(img), "--variant", "tiny"])
+    assert rc == 0
+    assert seen["variant"] == "tiny"
+    assert seen["math"] is None  # resolved to False by convert_many/resolve_variant
+
+    # Explicitly combining --variant tiny and --math reports a clean CLI error.
+    monkeypatch.setattr(cli, "convert_many", parallel.convert_many)
+    rc_err = cli.main([str(img), "--variant", "tiny", "--math"])
+    assert rc_err == 1
+    assert "does not include math models" in capsys.readouterr().err
