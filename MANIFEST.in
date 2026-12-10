@@ -1,2 +1,3 @@
 include CHANGELOG.md
 include MODEL_LICENSE
+include tools/check_hf_models.py

@@ -1,0 +1,30 @@
+# The Hugging Face model tags the code pins must exist before the release that pins them:
+# publish.yml checks again at release, and this check shows the problem on the pull request.
+# It runs only when the pins or the check change, so a Hub outage doesn't fail unrelated PRs.
+name: model tags
+
+on:
+  pull_request:
+    paths:
+      - indra_ocr/models.py
+      - tools/check_hf_models.py
+      - pyproject.toml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - name: Check the pinned model tags
+        run: |
+          uv venv --python 3.12
+          uv pip install -e .
+          uv run --no-sync python tools/check_hf_models.py

@@ -146,6 +146,8 @@ def _main(argv=None):
         "--timings", action="store_true", help="print per-page timings to stderr"
     )
     a = ap.parse_args(argv)
+    if a.variant == "tiny" and a.math:  # a usage error: exit 2 before creating --out
+        ap.error("--variant tiny has no math models; leave out --math")
     if a.out:
         a.out.mkdir(parents=True, exist_ok=True)
     ext = {"md": ".md", "text": ".txt", "json": ".jsonl"}[a.format]

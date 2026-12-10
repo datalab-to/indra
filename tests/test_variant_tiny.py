@@ -10,9 +10,9 @@ import indra_ocr
 from indra_ocr import cli, models, parallel
 
 
-def _make_core_dir(path):
+def _make_core_dir(path, files=models.TINY_FILES):
     path.mkdir(parents=True, exist_ok=True)
-    for f in models.FILES:
+    for f in files:
         (path / f).write_text("")
     return path
 
@@ -104,6 +104,57 @@ def test_model_dir_tiny_downloads_public_tag(tmp_path, monkeypatch):
     assert calls[0][1]["revision"] == "tiny-v1"
 
 
+def test_model_dir_tiny_redownloads_partial_cache(tmp_path, monkeypatch):
+    """A cached tiny snapshot missing a model (e.g. an interrupted download) is not
+    used: model_dir downloads again instead of running without tables."""
+    monkeypatch.delenv("INDRA_OCR_MODEL_DIR", raising=False)
+    partial = _make_core_dir(tmp_path / "partial", files=models.FILES)
+    full = _make_core_dir(tmp_path / "full")
+    calls = []
+
+    def fake_snapshot_download(repo_id, local_files_only=False, **kwargs):
+        calls.append(local_files_only)
+        return str(partial if local_files_only else full)
+
+    monkeypatch.setitem(
+        __import__("sys").modules,
+        "huggingface_hub",
+        types.SimpleNamespace(snapshot_download=fake_snapshot_download),
+    )
+
+    assert models.model_dir(variant="tiny") == full
+    assert calls == [True, False]
+
+
+def test_model_dir_tiny_local_folder_stays_permissive(tmp_path):
+    """An explicit local folder needs only the core files, as before."""
+    core = _make_core_dir(tmp_path / "core", files=models.FILES)
+    assert models.model_dir(core, variant="tiny") == core
+
+
+def test_model_dir_tiny_rejects_a_default_folder(tmp_path):
+    """--variant tiny with a default model folder fails instead of running the default models."""
+    folder = _make_core_dir(tmp_path / "default", files=models.TINY_FILES + ("rec_cjk.onnx",))
+    with pytest.raises(models.ModelError, match="holds the default models"):
+        models.model_dir(folder, variant="tiny")
+
+
+def test_model_dir_default_rejects_a_tiny_folder(tmp_path):
+    """A tiny folder needs --variant tiny (which also checks onnxruntime), with or without math."""
+    folder = _make_core_dir(tmp_path / "tiny")
+    for math in (False, True):
+        with pytest.raises(models.ModelError, match="pass --variant tiny"):
+            models.model_dir(folder, math=math)
+
+
+def test_cli_tiny_math_is_a_usage_error(tmp_path):
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit) as e:
+        cli.main(["x.png", "--variant", "tiny", "--math", "--out", str(out)])
+    assert e.value.code == 2
+    assert not out.exists()
+
+
 def test_model_dir_tiny_rejects_old_onnxruntime(tmp_path, monkeypatch):
     tiny_dir = _make_core_dir(tmp_path / "tiny")
     monkeypatch.setitem(
@@ -114,8 +165,9 @@ def test_model_dir_tiny_rejects_old_onnxruntime(tmp_path, monkeypatch):
     with pytest.raises(models.ModelError, match="onnxruntime >= 1.19"):
         models.model_dir(tiny_dir, variant="tiny")
 
-    # Default variant does not enforce the opset-21 INT4 version check.
-    assert models.model_dir(tiny_dir, variant="default") == tiny_dir
+    # The default variant does not enforce the opset-21 INT4 version check.
+    core = _make_core_dir(tmp_path / "core", files=models.FILES)
+    assert models.model_dir(core, variant="default") == core
 
 
 def test_load_tiny_defaults_math_false(tmp_path, monkeypatch):
@@ -181,8 +233,8 @@ def test_cli_variant_tiny_flags(tmp_path, monkeypatch, capsys):
     assert seen["variant"] == "tiny"
     assert seen["math"] is None  # resolved to False by convert_many/resolve_variant
 
-    # Explicitly combining --variant tiny and --math reports a clean CLI error.
-    monkeypatch.setattr(cli, "convert_many", parallel.convert_many)
-    rc_err = cli.main([str(img), "--variant", "tiny", "--math"])
-    assert rc_err == 1
-    assert "does not include math models" in capsys.readouterr().err
+    # --variant tiny --math is a usage error (test_cli_tiny_math_is_a_usage_error).
+    with pytest.raises(SystemExit) as e:
+        cli.main([str(img), "--variant", "tiny", "--math"])
+    assert e.value.code == 2
+    assert "has no math models" in capsys.readouterr().err
