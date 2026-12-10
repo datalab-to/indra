@@ -37,13 +37,19 @@ jobs:
 
       - name: Show the difference from the live card
         run: |
-          curl -fsSL "https://huggingface.co/$REPO/raw/main/README.md" -o live.md
-          if diff -u live.md MODEL_CARD.md; then echo "The live card matches MODEL_CARD.md."; fi
+          # A failed fetch (no card yet, rate limit, outage) only skips the comparison.
+          if ! curl -fsSL "https://huggingface.co/$REPO/raw/main/README.md" -o live.md; then
+            echo "::warning::could not fetch the live card; showing no difference"
+          elif diff -u live.md MODEL_CARD.md; then
+            echo "The live card matches MODEL_CARD.md."
+          fi
 
+      # huggingface_hub is pinned: this step can get a write token. 1.19.0 or later has
+      # trusted publishing; change the pin deliberately.
       - name: Upload MODEL_CARD.md as README.md
         if: inputs.upload
         env:
           HF_OIDC_RESOURCE: datalab-to/indra-ocr
         run: >-
-          uvx --from "huggingface_hub>=1.19.0" hf upload "$REPO" MODEL_CARD.md README.md
+          uvx --from "huggingface_hub==2.7.0" hf upload "$REPO" MODEL_CARD.md README.md
           --commit-message "Model card from datalab-to/indra@${GITHUB_SHA::7}"

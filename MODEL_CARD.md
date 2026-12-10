@@ -96,7 +96,7 @@ non-Latin OCR (digital PDF text layers still work in any script), and it needs
 ## Benchmarks
 
 Full [OmniParseBench](https://huggingface.co/datasets/datalab-to/omni_parse_bench) (omni-parse-bench
-1.7.0, 2,937 pages, 16,288 tests), `default` variant, default settings. The headline is the mean of
+1.7.0, 2,937 pages, 16,288 tests), `default` variant, default settings except that page headers and footers are kept. The headline is the mean of
 the text, tables and layout families.
 
 | | Headline | Text | Tables | Layout |
@@ -104,9 +104,9 @@ the text, tables and layout families.
 | **1.2.0, math enabled (default)** | **78.9** | **68.0** | 75.9 | 92.7 |
 | 1.2.0, `--no-math` | 71.6 | 45.7 | **76.0** | **93.0** |
 
-Disabling the math reader does not filter math-labelled tests. On a held-out OmniParseBench split
-scored with an earlier benchmark version (1.0.0rc1, math off), `tiny` scores 66.9; that number isn't
-comparable with the table above. Throughput, comparisons with other engines and how to reproduce
+Disabling the math reader does not filter math-labelled tests. On the full OmniParseBench with an
+earlier benchmark version (1.0.0rc1, 2,937 pages, none used in training, math off), `tiny` scores
+66.9 overall; that number isn't comparable with the table above. Throughput, comparisons with other engines and how to reproduce
 them: [benchmarks](https://github.com/datalab-to/indra/blob/main/docs/benchmarks.md).
 
 ## License

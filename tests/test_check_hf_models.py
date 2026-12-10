@@ -48,8 +48,23 @@ def test_missing_file():
 def test_tiny_tag_with_inherited_default_files_is_too_big():
     files = {**DEFAULT, **TINY, "rec_cjk.onnx": 20_000_000}
     _, errors = chk.check(FakeApi({"tiny-v1": files}), variants={"tiny": "tiny-v1"})
-    assert len(errors) == 1 and "would download" in errors[0]
+    assert any("would download" in e for e in errors)
+    assert any("has files outside tiny" in e for e in errors)
 
 
 def test_every_pinned_variant_has_requirements():
     assert set(chk.VARIANTS) <= set(chk.REQUIRED)
+
+
+def test_extra_file_on_tag():
+    files = {**TINY, "tsr_refine.onnx": 50_000}
+    _, errors = chk.check(FakeApi({"tiny-v1": files}), variants={"tiny": "tiny-v1"})
+    assert errors == ["tiny: tag 'tiny-v1' has files outside tiny: tsr_refine.onnx"]
+
+
+def test_required_file_the_package_does_not_download():
+    """A required file on the tag that the download patterns skip still counts as missing."""
+    files = {**TINY, "notes/table_verify.json": 1}
+    del files["table_verify.json"]
+    _, errors = chk.check(FakeApi({"tiny-v1": files}), variants={"tiny": "tiny-v1"})
+    assert errors == ["tiny: tag 'tiny-v1' lacks table_verify.json"]

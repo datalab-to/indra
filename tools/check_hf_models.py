@@ -20,7 +20,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if __name__ == "__main__":  # run from a checkout; tests import the installed package
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from indra_ocr.models import (
     FILES,
@@ -89,13 +90,20 @@ def check(
             if getattr(f, "size", None) is not None
         }
         required, math = REQUIRED[name]
-        missing = [f for f in required if f not in files]
-        if missing:
-            errors.append(f"{name}: tag {rev!r} lacks {', '.join(missing)}")
         allow, ignore = download_patterns(math=math)
         fetched = list(
             filter_repo_objects(files, allow_patterns=allow, ignore_patterns=ignore)
         )
+        # What the package downloads must be exactly the variant's files: the pipeline
+        # runs any optional model it finds, so an extra file changes the output.
+        missing = [f for f in required if f not in fetched]
+        if missing:
+            errors.append(f"{name}: tag {rev!r} lacks {', '.join(missing)}")
+        extra = sorted(set(fetched) - set(required))
+        if extra:
+            errors.append(
+                f"{name}: tag {rev!r} has files outside {name}: {', '.join(extra)}"
+            )
         size = sum(files[f] for f in fetched)
         if size > MAX_BYTES[name]:
             errors.append(

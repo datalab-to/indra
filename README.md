@@ -196,7 +196,7 @@ Scope and requirements:
 - **No math, handwriting, or non-Latin OCR**: `math` defaults to `False`. Digital PDF text layers still work in any script. Use the default variant for these.
 - **Requires `onnxruntime >= 1.19`**: `orient.onnx`, `tsr_split.onnx`, and `tsr_rel.onnx` use opset-21 INT4 weights.
 
-On a held-out OmniParseBench split (omni-parse-bench 1.0.0rc1, 2,937 pages, math off), `tiny` scores 66.91 overall (66.22 English, 0.7161 tables, 0.8931 layout). That run used an older scorer than the [1.2.0 results](#benchmarks), so the two sets of numbers aren't comparable.
+On the full OmniParseBench with an earlier benchmark version (omni-parse-bench 1.0.0rc1, 2,937 pages, none used in training, math off), `tiny` scores 66.91 overall and 66.22 on English, with 0.716 on tables and 0.893 on layout (those two on a 0 to 1 scale). That run used an older scorer than the [1.2.0 results](#benchmarks), so the two sets of numbers aren't comparable.
 
 ### Viewer
 
@@ -260,7 +260,7 @@ Math recognition is on by default in 1.2.0. A small classifier identifies candid
 
 Use `indra-ocr paper.pdf --no-math` or `indra_ocr.load(math=False)` to disable math recognition and skip its model downloads. `--math-spans` also reads inline math inside native PDF text-layer lines, and `--math-rescore` enables a slower beam-search fallback; both remain off by default.
 
-Math can increase conversion time: see [Throughput, 1.2.0 against 1.1.2](docs/benchmarks.md#throughput-120-against-112).
+Math can increase conversion time: see [Throughput, 1.2.0 against 1.1.2](https://github.com/datalab-to/indra/blob/main/docs/benchmarks.md#throughput-120-against-112).
 
 ## Limitations
 
@@ -294,7 +294,7 @@ Full OmniParseBench (2,937 pages, 16,288 tests), run with the benchmark's own ha
 
 Both 1.2.0 rows include the full test suite: disabling the math reader does not remove math-labelled tests. Against 1.1.2, most of the gain is in tables (+16.3) and text (+5.4). The OmniParseBench leaderboard lists an earlier Indra OCR run at 69.5; neither 0.3.2 nor 1.1.2 reproduces it with the current harness.
 
-Throughput, the historical comparisons with other engines (OmniParseBench, olmOCR-bench, pages per second) and how to reproduce them: [docs/benchmarks.md](docs/benchmarks.md).
+Throughput, the historical comparisons with other engines (OmniParseBench, olmOCR-bench, pages per second) and how to reproduce them: [docs/benchmarks.md](https://github.com/datalab-to/indra/blob/main/docs/benchmarks.md).
 
 ## Troubleshooting
 
