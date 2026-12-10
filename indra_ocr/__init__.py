@@ -1,15 +1,15 @@
 """Indra OCR: fast CPU OCR (line detection, CTC recognition, reading order, markdown)."""
 
 from .document import Converter
-from .models import model_dir
+from .models import VARIANTS, ModelError, model_dir, resolve_variant
 from .parallel import convert_many, usable_cores
-from .models import ModelError
 from .pipeline import ORIENT_MIN, InputError, Line, OrtOCR, Page, Word, load_pages
 
 __all__ = [
     "Converter",
     "InputError",
     "ModelError",
+    "VARIANTS",
     "Line",
     "OrtOCR",
     "Page",
@@ -20,7 +20,7 @@ __all__ = [
     "load",
     "model_dir",
 ]
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 
 def load(
@@ -31,17 +31,21 @@ def load(
     image_ocr: bool = True,
     providers: list | None = None,
     furniture: bool = False,
-    math: bool = True,
+    math: bool | None = None,
     math_spans: bool = False,
     math_rescore: bool = False,
     orient_min: float = ORIENT_MIN,
     rot_gate: bool | None = None,
     words: bool = False,
+    variant: str = "default",
 ) -> Converter:
     """A ready Converter (see ``Converter`` for the options).  mode="ocr" never
     reads the PDF text layer.  furniture: keep page headers and footers in the
-    markdown.  math: write math as LaTeX (on by default; math=False skips the math
-    models and their download).  math_spans: also read inline math inside text-layer
+    markdown.  variant: the model set, "default" (multilingual, handwriting and
+    math) or "tiny" (under 1 MB: printed Latin OCR, layout and tables, no math;
+    needs onnxruntime >= 1.19; a separate tag of the same Hugging Face repo).
+    math: write math as LaTeX (None: on for variant="default", off for "tiny";
+    math=False skips the math models and their download).  math_spans: also read inline math inside text-layer
     lines (math_span.py; off by default: it adds time on text-layer pages).
     math_rescore: read lines MathRec is unsure of again with a beam search and keep
     the beam that agrees best with the line's draft (math.py; off by default: it
@@ -53,9 +57,10 @@ def load(
     upright line covers (rot_gate.py; off by default: it adds time on pages with
     such ink; None follows INDRA_ROT_GATE=1).  words: give each line its words with
     boxes (Line.words: text and [x0, y0, x1, y1]; off by default)."""
+    variant, math = resolve_variant(variant, math=math)
     return Converter(
         OrtOCR(
-            model_dir(path, math=math),
+            model_dir(path, math=math, variant=variant),
             threads=threads,
             providers=providers,
             furniture=furniture,

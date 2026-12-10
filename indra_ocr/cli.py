@@ -94,6 +94,13 @@ def _main(argv=None):
     add_source_args(ap)
     ap.add_argument("--model-dir", type=Path, default=None)
     ap.add_argument(
+        "--variant",
+        choices=["default", "tiny"],
+        default="default",
+        help="model set: default (multilingual + handwriting + math, ~114 MB) or "
+        "tiny (<1 MB Latin-only printed OCR + layout + tables, no math, requires onnxruntime >= 1.19)",
+    )
+    ap.add_argument(
         "--cores",
         "--threads",
         dest="cores",
@@ -112,8 +119,8 @@ def _main(argv=None):
     ap.add_argument(
         "--math",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="write math as LaTeX ($...$) (on by default; --no-math skips the math models)",
+        default=None,
+        help="write math as LaTeX ($...$) (on by default for default variant; off for --variant tiny; --no-math skips the math models)",
     )
     ap.add_argument(
         "--math-spans",
@@ -149,6 +156,7 @@ def _main(argv=None):
         max_pages=a.max_pages,
         password=a.password,
         path=a.model_dir,
+        variant=a.variant,
         dpi=a.dpi,
         furniture=a.keep_furniture,
         math=a.math,

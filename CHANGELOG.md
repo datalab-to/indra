@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 - 2026-12-10
+
+- New `tiny` model variant: `--variant tiny` or `load(variant="tiny")`. Its model weights are under 1 MB (6 ONNX models, 975 KB) and cover printed Latin-script OCR, page orientation and skew, layout, reading order, and tables. It has no math, handwriting, or non-Latin OCR; `math` defaults to off for it, and asking for math raises an error.
+- `tiny` downloads the `tiny-v1` tag of `datalab-to/indra-ocr` and needs `onnxruntime` 1.19 or later (three of its models use opset-21 INT4 weights); an older version raises a clear error.
+- The default variant is unchanged: same code path and the same `v1.2.0` models.
+- `load(math=...)` now defaults to `None`, meaning on for the default variant and off for `tiny`.
+
 ## 1.2.0 - 2026-11-24
 
 - Math recognition is now on by default. Use `--no-math` or `load(math=False)` for the previous opt-out behavior.
