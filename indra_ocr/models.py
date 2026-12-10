@@ -13,6 +13,8 @@ VARIANTS = {"default": HF_REVISION, "tiny": HF_TINY_REVISION}
 # Tiny uses opset-21 INT4 models (orient, tsr_split, tsr_rel), which need onnxruntime >= 1.19.
 MIN_TINY_ORT_VERSION = (1, 19)
 FILES = ("det.onnx", "rec.onnx", "order.onnx", "meta.json")
+# Every file of the tiny variant: a download of it must leave all of them.
+TINY_FILES = FILES + ("orient.onnx", "tsr_split.onnx", "tsr_rel.onnx", "table_verify.json")
 
 
 class ModelError(OSError):
@@ -152,7 +154,11 @@ def model_dir(
     # a first run without math downloads no math models, and huggingface_hub
     # only notices on its own when the cache carries a tree index (it does not
     # for a cache built by an older version), so check the folder here.
-    need = (*FILES[:2], "meta.json", *(MATH_FILES if math else ()))
+    # Tiny is one small set of files, so a download of it must leave all of them.
+    if variant == "tiny":
+        need = TINY_FILES
+    else:
+        need = (*FILES[:2], "meta.json", *(MATH_FILES if math else ()))
     try:
         # A tag's files never change: a cached copy needs no network (and no
         # progress bar on every run).

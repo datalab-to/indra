@@ -10,9 +10,9 @@ import indra_ocr
 from indra_ocr import cli, models, parallel
 
 
-def _make_core_dir(path):
+def _make_core_dir(path, files=models.TINY_FILES):
     path.mkdir(parents=True, exist_ok=True)
-    for f in models.FILES:
+    for f in files:
         (path / f).write_text("")
     return path
 
@@ -102,6 +102,34 @@ def test_model_dir_tiny_downloads_public_tag(tmp_path, monkeypatch):
     assert got == tiny_dir
     assert calls[0][0] == "datalab-to/indra-ocr"
     assert calls[0][1]["revision"] == "tiny-v1"
+
+
+def test_model_dir_tiny_redownloads_partial_cache(tmp_path, monkeypatch):
+    """A cached tiny snapshot missing a model (e.g. an interrupted download) is not
+    used: model_dir downloads again instead of running without tables."""
+    monkeypatch.delenv("INDRA_OCR_MODEL_DIR", raising=False)
+    partial = _make_core_dir(tmp_path / "partial", files=models.FILES)
+    full = _make_core_dir(tmp_path / "full")
+    calls = []
+
+    def fake_snapshot_download(repo_id, local_files_only=False, **kwargs):
+        calls.append(local_files_only)
+        return str(partial if local_files_only else full)
+
+    monkeypatch.setitem(
+        __import__("sys").modules,
+        "huggingface_hub",
+        types.SimpleNamespace(snapshot_download=fake_snapshot_download),
+    )
+
+    assert models.model_dir(variant="tiny") == full
+    assert calls == [True, False]
+
+
+def test_model_dir_tiny_local_folder_stays_permissive(tmp_path):
+    """An explicit local folder needs only the core files, as before."""
+    core = _make_core_dir(tmp_path / "core", files=models.FILES)
+    assert models.model_dir(core, variant="tiny") == core
 
 
 def test_model_dir_tiny_rejects_old_onnxruntime(tmp_path, monkeypatch):

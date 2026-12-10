@@ -26,18 +26,43 @@ from indra_ocr.models import (
     FILES,
     HF_REPO,
     MATH_FILES,
+    TINY_FILES,
     VARIANTS,
     download_patterns,
 )
 
 # The files each variant must have, and whether the package downloads its math models.
-REQUIRED = {
-    "default": (FILES + MATH_FILES, True),
-    "tiny": (
-        FILES + ("orient.onnx", "tsr_split.onnx", "tsr_rel.onnx", "table_verify.json"),
-        False,
-    ),
-}
+# The pipeline treats most model files as optional (a missing rec_cjk.onnx falls back to the
+# Latin recognizer), so list every file a variant ships: a tag that loses one fails here
+# instead of silently reading less.
+DEFAULT_FILES = (
+    FILES
+    + MATH_FILES
+    + (
+        "hw.onnx",  # handwriting
+        "rec_hw.onnx",
+        "rec_cjk.onnx",  # script groups
+        "rec_rtl.onnx",
+        "rec_world.onnx",
+        "script.onnx",
+        "lm.npz",  # language models
+        "lm_cjk.npz",
+        "lm_world.npz",
+        "orient.onnx",  # orientation
+        "rotcls.onnx",
+        "tsr_rel.onnx",  # tables
+        "tsr_split.onnx",
+        "tsr_refine.onnx",
+        "table_verify.json",
+        "math_accept.json",  # math extras
+        "math_gate.json",
+        "math_span.onnx",
+        "math_span.json",
+        "math_span_img.onnx",
+        "math_span_img.json",
+    )
+)
+REQUIRED = {"default": (DEFAULT_FILES, True), "tiny": (TINY_FILES, False)}
 # The most the package may download for each variant, in bytes.
 MAX_BYTES = {"default": 200_000_000, "tiny": 2_000_000}
 
