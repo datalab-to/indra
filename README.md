@@ -7,14 +7,14 @@
 </p>
 <p align="center">
   <a href="https://opensource.org/licenses/Apache-2.0"><img src="https://img.shields.io/badge/Code%20License-Apache_2.0-green.svg" alt="Code License"></a>
-  <a href="https://www.datalab.to/pricing"><img src="https://img.shields.io/badge/Model%20License-OpenRAIL--M-blue.svg" alt="Model License"></a>
+  <a href="https://www.datalab.to/pricing?utm_source=gh-indra&utm_medium=readme"><img src="https://img.shields.io/badge/Model%20License-OpenRAIL--M-blue.svg" alt="Model License"></a>
   <a href="https://www.datalab.to/community?utm_source=gh-indra&utm_medium=readme"><img src="https://img.shields.io/badge/Slack-Join%20the%20community-4A154B?logo=slack&logoColor=white" alt="Slack"></a>
   <a href="https://huggingface.co/datalab-to/indra-ocr"><img src="https://img.shields.io/badge/Models-Hugging%20Face-yellow" alt="Models"></a>
 </p>
 <p align="center">
-  <a href="https://www.datalab.to"><img src="https://img.shields.io/badge/Homepage-datalab.to-blue" alt="Homepage"></a>
+  <a href="https://www.datalab.to/?utm_source=gh-indra&utm_medium=readme"><img src="https://img.shields.io/badge/Homepage-datalab.to-blue" alt="Homepage"></a>
   <a href="https://docs.datalab.to"><img src="https://img.shields.io/badge/Docs-Read%20the%20docs-blue" alt="Docs"></a>
-  <a href="https://www.datalab.to/playground"><img src="https://img.shields.io/badge/Datalab%20Playground-Try%20it-orange" alt="Datalab Playground"></a>
+  <a href="https://www.datalab.to/playground?utm_source=gh-indra&utm_medium=readme"><img src="https://img.shields.io/badge/Datalab%20Playground-Try%20it-orange" alt="Datalab Playground"></a>
 </p>
 
 <hr/>
@@ -44,7 +44,7 @@ If you have high volume workloads, we offer a batch processing service that has 
 
 The Datalab API turns documents into verifiable knowledge your agents act on. Every result traces back to its page and position, and one API can parse, extract, fill and edit documents.
 
-Get started with **about 5,000 free convert pages every month** (work email) - [sign up](https://www.datalab.to/?utm_source=gh-indra) - or try Chandra in our [public playground](https://www.datalab.to/playground?utm_source=gh-indra).
+Get started with **about 5,000 free convert pages every month** (work email) - [sign up](https://www.datalab.to/?utm_source=gh-indra&utm_medium=readme) - or try Chandra in our [public playground](https://www.datalab.to/playground?utm_source=gh-indra&utm_medium=readme).
 
 ## Quickstart
 
@@ -280,7 +280,7 @@ Also:
 - Labels inside engineering drawings often come out as small tables.
 - Pages above 100 megapixels at 200 dpi render at a lower dpi, so small text on them can be lost.
 
-For these documents, [Chandra on Datalab](https://www.datalab.to/?utm_source=gh-indra) is the accurate option.
+For these documents, [Chandra on Datalab](https://www.datalab.to/?utm_source=gh-indra&utm_medium=readme) is the accurate option.
 
 ## Benchmarks
 
@@ -319,7 +319,7 @@ GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0
 
 ## Commercial usage
 
-This code is Apache 2.0, and our model weights use a modified OpenRAIL-M license (free for research, personal use, and startups under $5M funding/revenue, cannot be used competitively with our API). To remove the OpenRAIL license requirements, or for broader commercial licensing, visit our pricing page [here](https://www.datalab.to/pricing?utm_source=gh-indra).
+This code is Apache 2.0, and our model weights use a modified OpenRAIL-M license (free for research, personal use, and startups under $5M funding/revenue, cannot be used competitively with our API). To remove the OpenRAIL license requirements, or for broader commercial licensing, visit our pricing page [here](https://www.datalab.to/pricing?utm_source=gh-indra&utm_medium=readme).
 
 ## Community
 
