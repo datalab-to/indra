@@ -113,7 +113,7 @@ them: [benchmarks](https://github.com/datalab-to/indra/blob/main/docs/benchmarks
 
 ## License
 
-The model weights use a modified OpenRAIL-M license ([LICENSE](LICENSE)): free for research,
+The default Indra OCR model weights in this repository use a modified OpenRAIL-M license ([LICENSE](LICENSE)): free for research,
 personal use, and startups under $5M in funding or revenue, and not for use that competes with the
 Datalab API. For broader commercial licensing, see our
 [pricing page](https://www.datalab.to/pricing?utm_source=hf-indra-ocr&utm_medium=model-card).

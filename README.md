@@ -313,14 +313,14 @@ Indra OCR's code and its two sets of model weights have these licenses:
 | Part | Where it comes from | License |
 |---|---|---|
 | Code (this repository, the `indra-ocr` package) | GitHub, PyPI | [Apache 2.0](LICENSE) |
-| Default model weights (the `.onnx`, `.npz` and `.json` model files) | [Hugging Face](https://huggingface.co/datalab-to/indra-ocr), downloaded on the first run | Modified OpenRAIL-M: [MODEL_LICENSE](MODEL_LICENSE), the same text as the [Hugging Face license](https://huggingface.co/datalab-to/indra-ocr/blob/main/LICENSE) |
+| Default Indra OCR model weights (the `.onnx`, `.npz` and `.json` model files) | [Hugging Face](https://huggingface.co/datalab-to/indra-ocr), downloaded on the first run | Modified OpenRAIL-M: [MODEL_LICENSE](MODEL_LICENSE), the same text as the [Hugging Face license](https://huggingface.co/datalab-to/indra-ocr/blob/main/LICENSE) |
 | Indra Tiny model weights (`--variant tiny`) | [Hugging Face](https://huggingface.co/datalab-to/indra-tiny), downloaded on the first run | [Apache 2.0](https://huggingface.co/datalab-to/indra-tiny/blob/main/LICENSE) |
 
-GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0 license does not cover the default model weights. To use the default models, you need both: the code under Apache 2.0, and the weights under the model license. See [Commercial usage](#commercial-usage) for what the model license allows. The `tiny` variant is Apache 2.0 throughout.
+GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0 license does not cover the default [Indra OCR](https://huggingface.co/datalab-to/indra-ocr) model weights. To use Indra OCR, you need both: the code under Apache 2.0, and the weights under the model license. See [Commercial usage](#commercial-usage) for what the model license allows. The one exception is the [Indra Tiny](https://huggingface.co/datalab-to/indra-tiny) variant, whose model weights are Apache 2.0.
 
 ## Commercial usage
 
-The code is Apache 2.0. The model weights use a modified OpenRAIL-M license: free for research,
+The code is Apache 2.0. The default [Indra OCR](https://huggingface.co/datalab-to/indra-ocr) model weights use a modified OpenRAIL-M license: free for research,
 personal use, and startups under $5M in funding or revenue, and not for use that competes with the
 Datalab API. To remove the OpenRAIL license requirements, or for broader commercial licensing,
 see our [pricing page](https://www.datalab.to/pricing?utm_source=gh-indra&utm_medium=readme).
