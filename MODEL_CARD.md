@@ -67,13 +67,13 @@ post-processing.
 
 ## Variants
 
-Each variant is a tag of this repository. Each package version pins its tags, so an upgrade never
-changes the models under an installed version.
+Each variant is a tag of a Hugging Face repository. Each package version pins its tags, so an
+upgrade never changes the models under an installed version.
 
-| Variant | Tag | Download | What it reads |
+| Variant | Repository and tag | Download | What it reads |
 |---|---|---:|---|
-| `default` | `v1.2.0` | about 114 MB | 80+ languages, handwriting, math as LaTeX, layout, tables |
-| `tiny` | `tiny-v1` | under 1 MB | Printed Latin-script text, orientation, layout, reading order, tables |
+| `default` | this repository, `v1.2.0` | about 114 MB | 80+ languages, handwriting, math as LaTeX, layout, tables |
+| `tiny` | [`datalab-to/indra-tiny`](https://huggingface.co/datalab-to/indra-tiny), `v1` | under 1 MB | Printed Latin-script text, orientation, layout, reading order, tables |
 
 ```shell
 indra-ocr paper.pdf --variant tiny
@@ -81,8 +81,9 @@ indra-ocr paper.pdf --variant tiny
 
 The `tiny` variant's model weights, 6 ONNX models, total 975 KB. It has no math, handwriting or
 non-Latin OCR (digital PDF text layers still work in any script), and it needs
-`onnxruntime >= 1.19`, because three of its models use opset-21 INT4 weights. Its files are on the
-`tiny` branch.
+`onnxruntime >= 1.19`, because three of its models use opset-21 INT4 weights. Its weights are in
+their own repository, [`datalab-to/indra-tiny`](https://huggingface.co/datalab-to/indra-tiny),
+under Apache 2.0. (`indra-ocr` 1.3.0 downloads the same files from this repository's `tiny-v1` tag.)
 
 ## Tested versions
 
@@ -112,11 +113,12 @@ them: [benchmarks](https://github.com/datalab-to/indra/blob/main/docs/benchmarks
 
 ## License
 
-The model weights use a modified OpenRAIL-M license ([LICENSE](LICENSE)): free for research,
+The default Indra OCR model weights in this repository use a modified OpenRAIL-M license ([LICENSE](LICENSE)): free for research,
 personal use, and startups under $5M in funding or revenue, and not for use that competes with the
 Datalab API. For broader commercial licensing, see our
 [pricing page](https://www.datalab.to/pricing?utm_source=hf-indra-ocr&utm_medium=model-card).
-The `indra-ocr` code is Apache 2.0.
+The one exception is the [Indra Tiny](https://huggingface.co/datalab-to/indra-tiny) variant, whose
+model weights are Apache 2.0. The `indra-ocr` code is Apache 2.0.
 
 ## Community
 

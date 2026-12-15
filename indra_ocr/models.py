@@ -5,13 +5,18 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-# The Hugging Face repo and the tags the package downloads: one per model variant.
+# The Hugging Face repos and the tags the package downloads: one per model variant.
 # Never move a published tag: a machine that already downloaded it keeps the old files.
-# New weights get a new tag (tiny-v2) and a new package version.
+# New weights get a new tag (v2) and a new package version.
+# The default models (modified OpenRAIL-M) and the tiny ones (Apache 2.0) are in separate
+# repos, so each repo carries one license.  indra-ocr 1.3.0 downloaded the same tiny files
+# from the tiny-v1 tag of HF_REPO; that tag stays in place for it.
 HF_REPO = "datalab-to/indra-ocr"
 HF_REVISION = "v1.2.0"
-HF_TINY_REVISION = "tiny-v1"
+HF_TINY_REPO = "datalab-to/indra-tiny"
+HF_TINY_REVISION = "v1"
 VARIANTS = {"default": HF_REVISION, "tiny": HF_TINY_REVISION}
+REPOS = {"default": HF_REPO, "tiny": HF_TINY_REPO}
 # Tiny uses opset-21 INT4 models (orient, tsr_split, tsr_rel), which need onnxruntime >= 1.19.
 MIN_TINY_ORT_VERSION = (1, 19)
 FILES = ("det.onnx", "rec.onnx", "order.onnx", "meta.json")
@@ -151,17 +156,18 @@ def model_dir(
     folder without order.onnx works: reading order then falls back to
     XY-cut, with no layout labels.
 
-    ``variant`` picks the tag of ``HF_REPO`` to download: ``"default"``
-    (``HF_REVISION``: multilingual, handwriting and math) or ``"tiny"``
-    (``HF_TINY_REVISION``: under 1 MB, printed Latin OCR, layout and tables, no
-    math; needs onnxruntime >= 1.19).  ``revision`` overrides the tag.
+    ``variant`` picks the repo and tag to download: ``"default"``
+    (``HF_REPO`` at ``HF_REVISION``: multilingual, handwriting and math) or
+    ``"tiny"`` (``HF_TINY_REPO`` at ``HF_TINY_REVISION``: under 1 MB, printed
+    Latin OCR, layout and tables, no math; needs onnxruntime >= 1.19).
+    ``revision`` overrides the tag, in the variant's repo.
 
     ``math`` here defaults to off (only ``load`` and the CLI turn it on by
     default); ``math=None`` means the variant's default, as in
     ``resolve_variant``.
 
     Order of lookup: ``path``, the INDRA_OCR_MODEL_DIR environment variable, then
-    a download of ``HF_REPO``.  Downloads are cached by huggingface_hub.  A local
+    a download from the variant's repo.  Downloads are cached by huggingface_hub.  A local
     folder must hold the models of ``variant``."""
     variant, math = resolve_variant(variant, math=math)
     if variant == "tiny":
@@ -183,7 +189,7 @@ def model_dir(
         return p
     from huggingface_hub import snapshot_download
 
-    rev = revision or VARIANTS[variant]
+    repo, rev = REPOS[variant], revision or VARIANTS[variant]
     allow, ignore = download_patterns(math)
     kw = dict(revision=rev, allow_patterns=allow, ignore_patterns=ignore)
     # The files this call must leave behind.  A cached snapshot can be partial:
@@ -198,17 +204,17 @@ def model_dir(
     try:
         # A tag's files never change: a cached copy needs no network (and no
         # progress bar on every run).
-        cached = Path(snapshot_download(HF_REPO, local_files_only=True, **kw))
+        cached = Path(snapshot_download(repo, local_files_only=True, **kw))
         if all((cached / f).exists() for f in need):
             return cached
     except Exception:  # noqa: BLE001  (not cached yet)
         pass
     try:
-        p = Path(snapshot_download(HF_REPO, **kw))
+        p = Path(snapshot_download(repo, **kw))
     except Exception as e:  # noqa: BLE001  (network, access, disk: one clear message)
         reason = (str(e).strip().splitlines() or [type(e).__name__])[0]
         raise ModelError(
-            f"could not download the models from Hugging Face ({HF_REPO}, {rev}): "
+            f"could not download the models from Hugging Face ({repo}, {rev}): "
             f"{type(e).__name__}: {reason[:200]}. Check the network connection, or "
             "point at a local model folder with --model-dir or INDRA_OCR_MODEL_DIR."
         ) from e

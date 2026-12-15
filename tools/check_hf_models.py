@@ -6,7 +6,8 @@ pointing at weights that aren't on the Hub yet (or at a tag that lost files):
     python tools/check_hf_models.py
 
 For each variant in ``indra_ocr.models.VARIANTS`` it checks that
-- the revision is a tag (not a branch, which can move) of the public ``HF_REPO``;
+- the revision is a tag (not a branch, which can move) of the variant's public repo
+  (``indra_ocr.models.REPOS``);
 - the tag holds the files that variant needs;
 - what the package downloads from it stays under the variant's size limit (a
   variant branch that inherited ``main``'s files would download the default
@@ -25,8 +26,8 @@ if __name__ == "__main__":  # run from a checkout; tests import the installed pa
 
 from indra_ocr.models import (
     FILES,
-    HF_REPO,
     MATH_FILES,
+    REPOS,
     TINY_FILES,
     VARIANTS,
     download_patterns,
@@ -69,18 +70,22 @@ MAX_BYTES = {"default": 200_000_000, "tiny": 2_000_000}
 
 
 def check(
-    api, repo: str = HF_REPO, variants: dict[str, str] = VARIANTS
+    api, variants: dict[str, tuple[str, str]] | None = None
 ) -> tuple[list[str], list[str]]:
-    """(report lines, errors) for ``variants`` (name -> revision) on ``repo``."""
+    """(report lines, errors) for ``variants`` (name -> (repo, revision)).
+
+    By default, every variant the package pins: ``REPOS`` and ``VARIANTS``."""
     from huggingface_hub.utils import filter_repo_objects
 
-    tags = {t.name: t.target_commit for t in api.list_repo_refs(repo).tags}
+    if variants is None:
+        variants = {name: (REPOS[name], rev) for name, rev in VARIANTS.items()}
     report: list[str] = []
     errors: list[str] = []
-    for name, rev in variants.items():
+    for name, (repo, rev) in variants.items():
         if name not in REQUIRED:
             errors.append(f"{name}: no required files listed in {Path(__file__).name}")
             continue
+        tags = {t.name: t.target_commit for t in api.list_repo_refs(repo).tags}
         if rev not in tags:
             errors.append(f"{name}: {repo} has no tag {rev!r}")
             continue

@@ -80,7 +80,7 @@ Real Indra OCR outputs on OmniParseBench pages. Colored boxes are layout blocks 
 | Python | 3.10 to 3.13 |
 | Platforms | Linux (x86_64 and aarch64), macOS (Apple silicon) |
 | ONNX Runtime | the latest release (1.32 as of 1.3.0); the `tiny` variant needs 1.19 or later |
-| Models | Hugging Face tags `v1.2.0` (default) and `tiny-v1` (`--variant tiny`), pinned by this version |
+| Models | Hugging Face [`datalab-to/indra-ocr`](https://huggingface.co/datalab-to/indra-ocr) at `v1.2.0` (default) and [`datalab-to/indra-tiny`](https://huggingface.co/datalab-to/indra-tiny) at `v1` (`--variant tiny`), pinned by this version |
 
 `pip install indra-ocr` installs ONNX Runtime, OpenCV and pypdfium2, and no PyTorch.
 
@@ -189,7 +189,7 @@ import indra_ocr
 conv = indra_ocr.load(variant="tiny", threads=4)
 ```
 
-The `tiny` variant downloads the `tiny-v1` tag of the same Hugging Face repository. Its model weights, 6 ONNX models (`det`, `rec`, `order`, `orient`, `tsr_rel`, `tsr_split`), total 975 KB (838 KB gzipped with `meta.json` and `table_verify.json`).
+The `tiny` variant downloads the `v1` tag of its own Hugging Face repository, [`datalab-to/indra-tiny`](https://huggingface.co/datalab-to/indra-tiny), and its weights are under Apache 2.0, like the code. Its model weights, 6 ONNX models (`det`, `rec`, `order`, `orient`, `tsr_rel`, `tsr_split`), total 975 KB (838 KB gzipped with `meta.json` and `table_verify.json`).
 
 Scope and requirements:
 - **Printed Latin-script OCR, page orientation and skew, layout, reading order, and tables** (HTML with `rowspan` and `colspan`).
@@ -308,21 +308,23 @@ Something else? Ask in the [Slack community](https://www.datalab.to/community?ut
 
 ## License
 
-Indra OCR has two parts with two licenses:
+Indra OCR's code and its two sets of model weights have these licenses:
 
 | Part | Where it comes from | License |
 |---|---|---|
 | Code (this repository, the `indra-ocr` package) | GitHub, PyPI | [Apache 2.0](LICENSE) |
-| Model weights (the `.onnx`, `.npz` and `.json` model files) | [Hugging Face](https://huggingface.co/datalab-to/indra-ocr), downloaded on the first run | Modified OpenRAIL-M: [MODEL_LICENSE](MODEL_LICENSE), the same text as the [Hugging Face license](https://huggingface.co/datalab-to/indra-ocr/blob/main/LICENSE) |
+| Default Indra OCR model weights (the `.onnx`, `.npz` and `.json` model files) | [Hugging Face](https://huggingface.co/datalab-to/indra-ocr), downloaded on the first run | Modified OpenRAIL-M: [MODEL_LICENSE](MODEL_LICENSE), the same text as the [Hugging Face license](https://huggingface.co/datalab-to/indra-ocr/blob/main/LICENSE) |
+| Indra Tiny model weights (`--variant tiny`) | [Hugging Face](https://huggingface.co/datalab-to/indra-tiny), downloaded on the first run | [Apache 2.0](https://huggingface.co/datalab-to/indra-tiny/blob/main/LICENSE) |
 
-GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0 license does not cover the model weights. To use Indra OCR, you need both: the code under Apache 2.0, and the weights under the model license. See [Commercial usage](#commercial-usage) for what the model license allows.
+GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0 license does not cover the default [Indra OCR](https://huggingface.co/datalab-to/indra-ocr) model weights. To use Indra OCR, you need both: the code under Apache 2.0, and the weights under the model license. See [Commercial usage](#commercial-usage) for what the model license allows. The one exception is the [Indra Tiny](https://huggingface.co/datalab-to/indra-tiny) variant, whose model weights are Apache 2.0.
 
 ## Commercial usage
 
-The code is Apache 2.0. The model weights use a modified OpenRAIL-M license: free for research,
+The code is Apache 2.0. The default [Indra OCR](https://huggingface.co/datalab-to/indra-ocr) model weights use a modified OpenRAIL-M license: free for research,
 personal use, and startups under $5M in funding or revenue, and not for use that competes with the
 Datalab API. To remove the OpenRAIL license requirements, or for broader commercial licensing,
 see our [pricing page](https://www.datalab.to/pricing?utm_source=gh-indra&utm_medium=readme).
+The one exception is the [Indra Tiny](https://huggingface.co/datalab-to/indra-tiny) variant, whose model weights are Apache 2.0.
 
 ## Community
 
