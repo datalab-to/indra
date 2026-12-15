@@ -20,7 +20,7 @@ __all__ = [
     "load",
     "model_dir",
 ]
-__version__ = "1.3.0"
+__version__ = "1.3.1"
 
 
 def load(
