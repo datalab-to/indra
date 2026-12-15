@@ -91,7 +91,7 @@ non-Latin OCR (digital PDF text layers still work in any script), and it needs
 |---|---|
 | Python | 3.10 to 3.13 |
 | Platforms | Linux (x86_64, aarch64), macOS (Apple silicon) |
-| ONNX Runtime | the latest release (1.32 as of `indra-ocr` 1.2.1); `tiny` needs 1.19 or later |
+| ONNX Runtime | the latest release (1.32 as of `indra-ocr` 1.3.0); `tiny` needs 1.19 or later |
 
 ## Benchmarks
 

@@ -79,7 +79,7 @@ Real Indra OCR outputs on OmniParseBench pages. Colored boxes are layout blocks 
 |---|---|
 | Python | 3.10 to 3.13 |
 | Platforms | Linux (x86_64 and aarch64), macOS (Apple silicon) |
-| ONNX Runtime | the latest release (1.32 as of 1.2.1); the `tiny` variant needs 1.19 or later |
+| ONNX Runtime | the latest release (1.32 as of 1.3.0); the `tiny` variant needs 1.19 or later |
 | Models | Hugging Face tags `v1.2.0` (default) and `tiny-v1` (`--variant tiny`), pinned by this version |
 
 `pip install indra-ocr` installs ONNX Runtime, OpenCV and pypdfium2, and no PyTorch.
