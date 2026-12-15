@@ -113,12 +113,12 @@ them: [benchmarks](https://github.com/datalab-to/indra/blob/main/docs/benchmarks
 
 ## License
 
-The model weights in this repository use a modified OpenRAIL-M license ([LICENSE](LICENSE)): free for research,
+The model weights use a modified OpenRAIL-M license ([LICENSE](LICENSE)): free for research,
 personal use, and startups under $5M in funding or revenue, and not for use that competes with the
 Datalab API. For broader commercial licensing, see our
 [pricing page](https://www.datalab.to/pricing?utm_source=hf-indra-ocr&utm_medium=model-card).
-The `indra-ocr` code is Apache 2.0, and so are the
-[Indra Tiny](https://huggingface.co/datalab-to/indra-tiny) weights.
+The `indra-ocr` code is Apache 2.0. The [Indra Tiny](https://huggingface.co/datalab-to/indra-tiny)
+variant's model weights are Apache 2.0.
 
 ## Community
 

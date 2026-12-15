@@ -320,10 +320,11 @@ GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0
 
 ## Commercial usage
 
-The code and the Indra Tiny weights are Apache 2.0. The default model weights use a modified OpenRAIL-M license: free for research,
+The code is Apache 2.0. The model weights use a modified OpenRAIL-M license: free for research,
 personal use, and startups under $5M in funding or revenue, and not for use that competes with the
 Datalab API. To remove the OpenRAIL license requirements, or for broader commercial licensing,
 see our [pricing page](https://www.datalab.to/pricing?utm_source=gh-indra&utm_medium=readme).
+The [Indra Tiny](https://huggingface.co/datalab-to/indra-tiny) variant's model weights are Apache 2.0.
 
 ## Community
 
