@@ -32,7 +32,7 @@ import numpy as np
 from . import __version__
 from .cli import add_source_args, source_options
 from .document import Converter
-from .models import model_dir
+from .models import model_dir, resolve_variant
 from .pipeline import OrtOCR
 
 MAX_SIDE = 1600  # longest side of the page image sent to the browser
@@ -68,8 +68,10 @@ class Engine:
         tesseract: bool,
         tess_lang: str,
         defaults: dict,
+        variant: str = "default",
     ):
         self.model_path, self.threads, self.defaults = model_path, threads, defaults
+        self.variant = variant
         self.ocrs: dict[tuple, OrtOCR] = {}  # (math, furniture) -> recognizer
         self.tmp = tempfile.TemporaryDirectory(prefix="indra_ocr_viewer_")
         self.lock = threading.Lock()
@@ -86,7 +88,7 @@ class Engine:
         """The recognizer for these options; the math models download on first use."""
         key = (math, furniture)
         if key not in self.ocrs:
-            onnx = model_dir(self.model_path, math=math)
+            onnx = model_dir(self.model_path, math=math, variant=self.variant)
             ocr = OrtOCR(
                 onnx,
                 threads=self.threads,
@@ -133,7 +135,9 @@ class Engine:
         mode = opts.get("mode", "auto")
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
-        math, furniture = bool(opts.get("math")), bool(opts.get("furniture"))
+        # The tiny variant has no math models; ignore a stale or hand-made math request.
+        math = bool(opts.get("math")) and self.variant != "tiny"
+        furniture = bool(opts.get("furniture"))
         dpi = float(opts.get("dpi") or 200.0)
         with self.lock:
             ocr = self._ocr(math, furniture)
@@ -262,6 +266,7 @@ def make_handler(engine: Engine):
                     "tesseract": engine.tesseract is not None,
                     "version": __version__,
                     "defaults": engine.defaults,
+                    "math_available": engine.variant != "tiny",
                 }
                 self._send(200, json.dumps(info).encode())
             else:
@@ -529,7 +534,8 @@ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');e.dataTransfer.
 $('#rerun').onclick=()=>doc&&run();
 fetch('/info').then(r=>r.json()).then(i=>{$('#ver').textContent='v'+i.version;if(i.tesseract)$('#tesslab').hidden=false;const d=i.defaults||{};
  setMode(d.mode||'auto');$('#math').checked=!!d.math;$('#furniture').checked=!!d.furniture;$('#imageocr').checked=d.image_ocr!==false;
- if(d.dpi)$('#dpi').value=String(Math.round(d.dpi));if(d.max_pages)$('#maxp').value=d.max_pages});
+ if(d.dpi)$('#dpi').value=String(Math.round(d.dpi));if(d.max_pages)$('#maxp').value=d.max_pages;
+ if(i.math_available===false){const m=$('#math');m.checked=false;m.disabled=true;m.parentElement.title='The tiny variant has no math models'}});
 setMode('auto');
 async function start(f){$('#fname').textContent=f.name+' · '+(f.size/1024).toFixed(0)+' KB';$('#status').textContent='Uploading ...';
  const u=await (await fetch('/upload',{method:'POST',body:await f.arrayBuffer()})).json();
@@ -605,6 +611,12 @@ def _main():
         default=None,
         help="folder with the models (default: download from Hugging Face)",
     )
+    ap.add_argument(
+        "--variant",
+        choices=["default", "tiny"],
+        default="default",
+        help="model set: default (~114 MB) or tiny (<1 MB Latin-only printed OCR, no math)",
+    )
     add_source_args(ap)
     ap.add_argument("--version", action="version", version=f"indra-ocr {__version__}")
     ap.add_argument("--port", type=int, default=8765)
@@ -627,20 +639,23 @@ def _main():
     ap.add_argument(
         "--math",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="initially write math as LaTeX (on by default)",
+        default=None,
+        help="initially write math as LaTeX (on by default for default variant; off for --variant tiny)",
     )
     a = ap.parse_args()
+    variant, use_math = resolve_variant(a.variant, math=a.math)
     src = source_options(a)
     defaults = {
         "mode": src["mode"],
         "image_ocr": src["image_ocr"],
-        "math": a.math,
+        "math": use_math,
         "furniture": a.keep_furniture,
         "dpi": a.dpi,
         "max_pages": a.max_pages,
     }
-    engine = Engine(a.model_dir, a.threads, a.tesseract, a.tesseract_lang, defaults)
+    engine = Engine(
+        a.model_dir, a.threads, a.tesseract, a.tesseract_lang, defaults, variant=variant
+    )
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(engine))
     print(
         f"Indra OCR viewer on http://localhost:{a.port}  ({a.threads} threads)",

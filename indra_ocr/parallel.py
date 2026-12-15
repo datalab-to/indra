@@ -112,14 +112,17 @@ def convert_many(
     physical memory is under WORKER_MEMORY per worker); with fewer than
     MIN_POOL_PAGES pages, one process uses all the cores on each page.
     load_kwargs go to indra_ocr.load (not threads)."""
-    from .models import model_dir
+    from .models import model_dir, resolve_variant
 
     if max_pages < 0:
         raise ValueError(f"max_pages must be 0 (all pages) or more, not {max_pages}")
-    # Resolve (and on a first run download) the models once, not in every worker.
-    load_kwargs["path"] = str(
-        model_dir(load_kwargs.get("path"), math=load_kwargs.get("math", True))
+    variant, math = resolve_variant(
+        load_kwargs.get("variant", "default"), math=load_kwargs.get("math")
     )
+    load_kwargs["variant"] = variant
+    load_kwargs["math"] = math
+    # Resolve (and on a first run download) the models once, not in every worker.
+    load_kwargs["path"] = str(model_dir(load_kwargs.get("path"), math=math, variant=variant))
     paths = [str(p) for p in paths]
     cores = max(1, cores or usable_cores())
     plan = _plan(paths, max_pages, password)
