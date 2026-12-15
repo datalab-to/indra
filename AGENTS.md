@@ -1,8 +1,8 @@
 # indra
 
 Indra OCR turns PDFs and images into markdown, text, or JSON with boxes, on CPU with ONNX Runtime
-and no PyTorch or GPU. Published to PyPI as `indra-ocr`; the models download from Hugging Face
-(`datalab-to/indra-ocr`) on the first run. User documentation: [README.md](README.md).
+and no PyTorch or GPU. Published to PyPI as `indra-ocr`; the models download from Hugging Face on the first run:
+`datalab-to/indra-ocr` (the default models) or `datalab-to/indra-tiny` (`--variant tiny`). User documentation: [README.md](README.md).
 
 ## Layout
 
@@ -10,7 +10,7 @@ and no PyTorch or GPU. Published to PyPI as `indra-ocr`; the models download fro
 | --- | --- |
 | `indra_ocr/` | The library: the pipeline, the ONNX Runtime sessions and the pre- and post-processing |
 | `indra_ocr/cli.py`, `indra_ocr/viewer.py` | The `indra-ocr` and `indra-ocr-viewer` entry points |
-| `indra_ocr/models.py` | The model variants and the Hugging Face tags each package version pins |
+| `indra_ocr/models.py` | The model variants and the Hugging Face repo and tag each package version pins |
 | `native/` | `indra-ocr-native`, the optional C++ kernels, built and tested by `native.yml` |
 | `tests/` | CPU tests; they need no models and no network |
 | `tools/check_hf_models.py` | Checks that the pinned Hugging Face tags exist and hold their files |

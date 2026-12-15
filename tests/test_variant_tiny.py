@@ -17,11 +17,12 @@ def _make_core_dir(path, files=models.TINY_FILES):
     return path
 
 
-def test_variants_use_separate_tag_in_same_repo():
-    assert set(models.VARIANTS) == {"default", "tiny"}
+def test_variants_use_their_own_repo_and_tag():
+    assert set(models.VARIANTS) == {"default", "tiny"} == set(models.REPOS)
     assert models.VARIANTS["default"] == models.HF_REVISION
     assert models.VARIANTS["tiny"] == models.HF_TINY_REVISION
-    assert models.HF_TINY_REVISION != models.HF_REVISION
+    assert models.REPOS["default"] == models.HF_REPO == "datalab-to/indra-ocr"
+    assert models.REPOS["tiny"] == models.HF_TINY_REPO == "datalab-to/indra-tiny"
 
 
 def test_resolve_variant_defaults_and_errors():
@@ -37,7 +38,7 @@ def test_resolve_variant_defaults_and_errors():
         models.resolve_variant("tiny", math=True)
 
 
-def test_model_dir_downloads_tiny_tag_from_same_repo(tmp_path, monkeypatch):
+def test_model_dir_downloads_tiny_tag_from_tiny_repo(tmp_path, monkeypatch):
     monkeypatch.delenv("INDRA_OCR_MODEL_DIR", raising=False)
     tiny_dir = _make_core_dir(tmp_path / "tiny")
     calls = []
@@ -56,7 +57,7 @@ def test_model_dir_downloads_tiny_tag_from_same_repo(tmp_path, monkeypatch):
     assert got == tiny_dir
     assert len(calls) == 1
     repo_id, kw = calls[0]
-    assert repo_id == models.HF_REPO
+    assert repo_id == models.HF_TINY_REPO
     assert kw["revision"] == models.HF_TINY_REVISION
     assert kw["local_files_only"] is True
     for mf in models.MATH_FILES:
@@ -80,6 +81,8 @@ def test_model_dir_explicit_revision_overrides_variant(tmp_path, monkeypatch):
 
     got = models.model_dir(variant="tiny", revision="tiny-custom")
     assert got == tiny_dir
+    # The override changes the tag, not the repo.
+    assert calls[0][0] == models.HF_TINY_REPO
     assert calls[0][1]["revision"] == "tiny-custom"
 
 
@@ -100,8 +103,8 @@ def test_model_dir_tiny_downloads_public_tag(tmp_path, monkeypatch):
 
     got = models.model_dir(variant="tiny")
     assert got == tiny_dir
-    assert calls[0][0] == "datalab-to/indra-ocr"
-    assert calls[0][1]["revision"] == "tiny-v1"
+    assert calls[0][0] == "datalab-to/indra-tiny"
+    assert calls[0][1]["revision"] == "v1"
 
 
 def test_model_dir_tiny_redownloads_partial_cache(tmp_path, monkeypatch):
