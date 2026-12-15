@@ -5,7 +5,7 @@
 Changed:
 
 - The `tiny` variant's weights are now under the Apache 2.0 license, like the code, in their own Hugging Face repository: `--variant tiny` downloads the `v1` tag of [`datalab-to/indra-tiny`](https://huggingface.co/datalab-to/indra-tiny). The files are byte-identical to the `tiny-v1` tag that 1.3.0 downloads, so the output doesn't change. The default models are unchanged: `datalab-to/indra-ocr` at `v1.2.0`, under the modified OpenRAIL-M license.
-- An existing cache of the tiny models is not reused: the first `--variant tiny` run after upgrading downloads the 8 files (about 1 MB) again.
+- An existing cache of the tiny models is not reused: the first `--variant tiny` run after upgrading downloads the 8 files (about 1 MB) again. If you run offline (`HF_HUB_OFFLINE=1`) with the 1.3.0 tiny cache, run `--variant tiny` once online first, or point `--model-dir` at the 1.3.0 snapshot (`~/.cache/huggingface/hub/models--datalab-to--indra-ocr/snapshots/<commit>/`): the files are identical.
 
 ## 1.3.0 - 2026-12-15
 
