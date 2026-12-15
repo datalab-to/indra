@@ -324,7 +324,7 @@ The code is Apache 2.0. The model weights use a modified OpenRAIL-M license: fre
 personal use, and startups under $5M in funding or revenue, and not for use that competes with the
 Datalab API. To remove the OpenRAIL license requirements, or for broader commercial licensing,
 see our [pricing page](https://www.datalab.to/pricing?utm_source=gh-indra&utm_medium=readme).
-The [Indra Tiny](https://huggingface.co/datalab-to/indra-tiny) variant's model weights are Apache 2.0.
+The one exception is the [Indra Tiny](https://huggingface.co/datalab-to/indra-tiny) variant, whose model weights are Apache 2.0.
 
 ## Community
 
