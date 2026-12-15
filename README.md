@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Datalab</h1>
 <p align="center">
-  <strong>State of the Art models for Document Intelligence</strong>
+  <strong>State of the art models for document intelligence</strong>
 </p>
 <p align="center">
   <a href="https://opensource.org/licenses/Apache-2.0"><img src="https://img.shields.io/badge/Code%20License-Apache_2.0-green.svg" alt="Code License"></a>
@@ -319,7 +319,10 @@ GitHub shows only Apache 2.0 because it reads the `LICENSE` file. The Apache 2.0
 
 ## Commercial usage
 
-This code is Apache 2.0, and our model weights use a modified OpenRAIL-M license (free for research, personal use, and startups under $5M funding/revenue, cannot be used competitively with our API). To remove the OpenRAIL license requirements, or for broader commercial licensing, visit our pricing page [here](https://www.datalab.to/pricing?utm_source=gh-indra&utm_medium=readme).
+The code is Apache 2.0. The model weights use a modified OpenRAIL-M license: free for research,
+personal use, and startups under $5M in funding or revenue, and not for use that competes with the
+Datalab API. To remove the OpenRAIL license requirements, or for broader commercial licensing,
+see our [pricing page](https://www.datalab.to/pricing?utm_source=gh-indra&utm_medium=readme).
 
 ## Community
 

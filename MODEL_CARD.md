@@ -39,9 +39,8 @@ handwriting, and pages at any angle.
 - **For:** scanned and digital documents on CPU: PDF pages, forms, papers, books, letters and
   tables, where speed and cost matter.
 - **Not for:** photos and natural scenes. Handwriting, complex tables and degraded scans remain
-  difficult. For the hardest documents, the hosted
-  [Datalab API](https://www.datalab.to/?utm_source=hf-indra-ocr&utm_medium=model-card) uses
-  [Chandra](https://huggingface.co/datalab-to/chandra-ocr-2) and other models.
+  difficult. For the hardest documents or large volumes, use the hosted
+  [Datalab API](https://www.datalab.to/?utm_source=hf-indra-ocr&utm_medium=model-card).
 
 ## Quickstart
 
@@ -63,8 +62,8 @@ for i, page in conv.convert("paper.pdf"):
 ```
 
 The files here are separate ONNX models (detection, recognizers, reading order, orientation, tables,
-math) that the package wires into one pipeline, with its own pre- and post-processing. Use them
-through the package.
+math) that run only inside the package, which wires them into one pipeline with its own pre- and
+post-processing.
 
 ## Variants
 
